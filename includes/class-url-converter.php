@@ -555,7 +555,7 @@ class TRP_Url_Converter {
         if ( $lang_from_url_string === null) {
             // these are the custom url. They don't have language
             $abs_home_considered_path = trim(str_replace( strval( $abs_home_url_obj->getPath() ), '', strval( $url_obj->getPath() )), '/');
-            $new_url_obj->setPath(trailingslashit(trailingslashit(strval($abs_home_url_obj->getPath())) . trailingslashit($this->get_url_slug($language)) . $abs_home_considered_path));
+            $new_url_obj->setPath($this->trailingslashit_path(trailingslashit(strval($abs_home_url_obj->getPath())) . trailingslashit($this->get_url_slug($language)) . $abs_home_considered_path));
             $new_url = $new_url_obj->getUri();
 
             trp_bulk_debug($debug, array('url' => $url, 'new url' => $new_url, 'lang' => $language, 'url type' => 'custom url without language parameter'));
@@ -574,7 +574,7 @@ class TRP_Url_Converter {
                 $url_lang_slug = trailingslashit($this->get_url_slug($language));
             }
 
-            $new_url_obj->setPath(trailingslashit(trailingslashit(strval($abs_home_url_obj->getPath())) . $url_lang_slug . ltrim($no_lang_orig_path, '/')));
+            $new_url_obj->setPath($this->trailingslashit_path(trailingslashit(strval($abs_home_url_obj->getPath())) . $url_lang_slug . ltrim($no_lang_orig_path, '/')));
             $new_url = $new_url_obj->getUri();
 
             trp_bulk_debug($debug, array('url' => $url, 'new url' => $new_url, 'lang' => $language, 'url type' => 'custom url with language', 'abs home path' => $abs_home_url_obj->getPath()));
@@ -624,6 +624,37 @@ class TRP_Url_Converter {
 
         wp_cache_set('get_url_for_language_' . $hash, $new_url . $trp_link_is_processed, 'trp');
         return $new_url . $trp_link_is_processed;
+    }
+
+    /**
+     * The suffix the permalink structure adds after the last tag, e.g. ".html" for /%postname%.html
+     *
+     * @return string Empty when the structure has no such suffix.
+     */
+    protected function get_permalink_structure_suffix() {
+        $suffix = '';
+        if ( preg_match( '/%(\.[a-z0-9]+)\/?$/i', (string) get_option( 'permalink_structure' ), $matches ) ) {
+            $suffix = strtolower( $matches[1] );
+        }
+
+        return (string) apply_filters( 'trp_permalink_structure_suffix', $suffix );
+    }
+
+    /**
+     * trailingslashit() for a URL path, except after the permalink structure suffix, where the structure decides.
+     *
+     * @param string $path
+     * @return string
+     */
+    protected function trailingslashit_path( $path ) {
+        $suffix = $this->get_permalink_structure_suffix();
+        $path   = untrailingslashit( $path );
+
+        if ( $suffix !== '' && strcasecmp( substr( $path, -strlen( $suffix ) ), $suffix ) === 0 && substr( (string) get_option( 'permalink_structure' ), -1 ) !== '/' ) {
+            return $path;
+        }
+
+        return trailingslashit( $path );
     }
 
     /**

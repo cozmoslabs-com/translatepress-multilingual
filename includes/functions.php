@@ -29,10 +29,18 @@ function trp_get_license_site_url(){
  * @return mixed|string|void
  */
 function trp_safe_json_encode($value){
+    /*
+     * Hex-escape <, >, &, ' and " as \u00xx. These flags keep the output valid JSON (JS JSON.parse
+     * decodes the escapes transparently) while making sure a response body can never contain a live
+     * HTML tag. This is defense in depth: dictionary "original" strings are untrusted and can hold
+     * arbitrary HTML, so even if a browser were tricked into rendering a JSON response as a document
+     * it would find no executable markup to run.
+     */
+    $hex_flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
     if (version_compare(PHP_VERSION, '5.4.0') >= 0 && apply_filters('trp_safe_json_encode_pretty_print', true )) {
-        $encoded = json_encode($value, JSON_PRETTY_PRINT);
+        $encoded = json_encode($value, JSON_PRETTY_PRINT | $hex_flags);
     } else {
-        $encoded = json_encode($value);
+        $encoded = json_encode($value, $hex_flags);
     }
     switch (json_last_error()) {
         case JSON_ERROR_NONE:

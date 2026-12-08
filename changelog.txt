@@ -1,3 +1,9 @@
+= 3.4.1 =
+* Fixed security issue where unauthenticated shortcode was executed via the Language Switcher URL. Thanks to Sarth and the Patchstack team
+* Fixed security issue where logged-out visitors could get around the "Manual Translation Only" option by adding the Translation Editor preview parameter to a URL. This let them save strings and use up machine translation quota. Thanks to Florian Schmidt for reporting it.
+* Fixed database optimization failing with "Invalid gettext table name" on servers where table names are case-insensitive (e.g. Windows) and the table prefix contains uppercase letters
+* Added compatibility for Shiptastic mail translation
+
 = 3.4 =
 * Import Export functionality, now in TranslatePress → Settings → Advanced Settings → Import & Export.
 * Improvement: added a new dynamic translation caching system that substantially reduces the number of requests sent to the server for dynamically translated content (popups, sliders, mini-cart, product filters, "load more" results).
