@@ -13,8 +13,10 @@ class TRP_Step_Finish implements TRP_Onboarding_Step_Interface {
         $this->newsletter_checkbox = '';
     }
     public function handle($data) {
-        if (!wp_verify_nonce($data['_wpnonce_trp_onboarding_finish'], 'trp_onboarding_finish')) {
+        $nonce = isset($data['_wpnonce_trp_onboarding_finish']) ? sanitize_text_field( wp_unslash( $data['_wpnonce_trp_onboarding_finish'] ) ) : '';
+        if (!wp_verify_nonce($nonce, 'trp_onboarding_finish')) {
             $this->errors->add('nonce_fail_finish', __('The link you followed has expired. Please reload the page and try again.', 'translatepress-multilingual'));
+            return;
         }
 
         // Process newsletter subscription if checked

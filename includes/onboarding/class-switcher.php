@@ -21,7 +21,7 @@ class TRP_Step_Switcher implements TRP_Onboarding_Step_Interface {
     }
     public function handle($data) {
         // Validation
-        $nonce = isset($data['_wpnonce_trp_onboarding_switcher']) ? $data['_wpnonce_trp_onboarding_switcher'] : '';
+        $nonce = isset($data['_wpnonce_trp_onboarding_switcher']) ? sanitize_text_field( wp_unslash( $data['_wpnonce_trp_onboarding_switcher'] ) ) : '';
 
         if (!wp_verify_nonce($nonce, 'trp_onboarding_switcher')) {
             $this->errors->add('nonce_fail_switcher', __('The link you followed has expired. Please reload the page and try again.', 'translatepress-multilingual'));

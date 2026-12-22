@@ -1,3 +1,9 @@
+= 3.4.3 =
+* Improved how regular strings table handle potential duplicates. Database upgrade step needed to take effect
+* Improved gettext performance, especially on default language pages and WooCommerce stores
+* Accept plural-form translations whose placeholders match msgid
+* Translate WooCommerce emails sent during a wc-api callback
+
 = 3.4.2 =
 * Fixed security issue regarding unauthenticated shortcode execution in Elementor Pro. Thanks to Luise Eldridge and the Patchstack team
 * Fixed XSS issue on the trp_get_translations_domchanges endpoint. Thanks to Centre for Cybersecurity Belgium

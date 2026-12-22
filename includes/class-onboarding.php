@@ -27,6 +27,20 @@ class TRP_Onboarding {
      */
     protected $step;
 
+    /**
+     * Slug of the current step, from the 'step' query argument. Set by init_step() when the step exists.
+     *
+     * @var string
+     */
+    protected $step_slug = '';
+
+    /**
+     * Set when a submitted step form fails the nonce check, shown above the step.
+     *
+     * @var WP_Error|null
+     */
+    protected $nonce_error = null;
+
     public function __construct( $settings ){
         $this->settings = $settings;
         add_action( 'admin_init', array( $this, 'run_onboarding_admin' ) );
@@ -68,6 +82,7 @@ class TRP_Onboarding {
         if (!$step_class || !class_exists($step_class)) {
             return new WP_Error('invalid_step', sprintf( __( 'Step %s does not exist', 'translatepress-multilingual' ), $step));
         } else {
+            $this->step_slug = $step;
             return new $step_class($this->settings);
         }
     }
@@ -146,16 +161,41 @@ class TRP_Onboarding {
         echo ob_get_clean(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
     }
 
+    /**
+     * Runs the current step's handle() on a submitted form.
+     *
+     * The nonce is checked here, before any step code runs, so that no step can be reached by a forged
+     * request (CSRF). Every step form carries the field '_wpnonce_trp_onboarding_{step}' created for the
+     * action 'trp_onboarding_{step}', with the dashes of the step slug turned into underscores
+     * (ai-api-key -> trp_onboarding_ai_api_key). When the check fails the step is not run: it is rendered
+     * again, with a fresh nonce and the "link expired" error.
+     */
     private function step_handle(){
-        if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST') {
-            // all nonce verification happens inside each step class
-            if ($this->step instanceof TRP_Onboarding_Step_Interface){
-                $this->step->handle($_POST);
-            }
+        if ( ! isset( $_SERVER['REQUEST_METHOD'] ) || $_SERVER['REQUEST_METHOD'] !== 'POST' ) {
+            return;
         }
+
+        if ( ! $this->step instanceof TRP_Onboarding_Step_Interface ) {
+            return;
+        }
+
+        $nonce_action = 'trp_onboarding_' . str_replace( '-', '_', $this->step_slug );
+        $nonce_field  = '_wpnonce_' . $nonce_action;
+        $nonce        = isset( $_POST[ $nonce_field ] ) ? sanitize_text_field( wp_unslash( $_POST[ $nonce_field ] ) ) : '';
+
+        if ( ! wp_verify_nonce( $nonce, $nonce_action ) ) {
+            $this->nonce_error = new WP_Error( 'nonce_fail', __( 'The link you followed has expired. Please reload the page and try again.', 'translatepress-multilingual' ) );
+            return;
+        }
+
+        $this->step->handle( $_POST ); //phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified above; each step sanitizes the fields it uses
     }
 
     public function step_render(){
+        if ( is_wp_error( $this->nonce_error ) ) {
+            echo '<div class="ob-notice ob-notice-error">' . esc_html( $this->nonce_error->get_error_message() ) . '</div>';
+        }
+
         if ($this->step instanceof TRP_Onboarding_Step_Interface){
             $this->step->render();
         } else {

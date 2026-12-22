@@ -9,7 +9,8 @@ class TRP_Step_Welcome implements TRP_Onboarding_Step_Interface {
     }
     public function handle($data) {
 
-        if (!wp_verify_nonce($data['_wpnonce_trp_onboarding_welcome'], 'trp_onboarding_welcome')) {
+        $nonce = isset($data['_wpnonce_trp_onboarding_welcome']) ? sanitize_text_field( wp_unslash( $data['_wpnonce_trp_onboarding_welcome'] ) ) : '';
+        if (!wp_verify_nonce($nonce, 'trp_onboarding_welcome')) {
             $this->errors->add('nonce_fail_welcome', __('The link you followed has expired. Please reload the page and try again.', 'translatepress-multilingual'));
         }
 

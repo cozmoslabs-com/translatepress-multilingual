@@ -5,7 +5,7 @@ Tags: translate, translation, multilingual, automatic translation, ai translatio
 Requires at least: 3.1.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.4.3
+Stable tag: 3.4.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -171,11 +171,11 @@ Please report security bugs found in the source code of the TranslatePress plugi
 
 
 == Changelog ==
-= 3.4.3 =
-* Improved how regular strings table handle potential duplicates. Database upgrade step needed to take effect
-* Improved gettext performance, especially on default language pages and WooCommerce stores
-* Accept plural-form translations whose placeholders match msgid
-* Translate WooCommerce emails sent during a wc-api callback
+= 3.4.4 =
+* Fixed security issue regarding sensitive information exposure. Thanks to Emiliano Carrizo, Qualitye and the Wordfence team
+* Fixed stored XSS when translatepress wrappers are removed from JSON. Thanks to Patchstack
+* Fixed nonce issue in the onboarding screens. Thanks to Patchstack
+* Fixed issue with re-merging after splitting a translation block
 
 = Older versions =
 [Click Here](https://translatepress.com/docs/translatepress-free-changelog/?utm_source=wp.org&utm_medium=tp-description-page&utm_campaign=TPFree) to view the full changelog, or you can find it in the changelog.txt file in the plugin folder.

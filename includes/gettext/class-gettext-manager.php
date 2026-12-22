@@ -138,8 +138,14 @@ class TRP_Gettext_Manager {
 		$this->call_gettext_filters( 'woocommerce_' );
 	}
 
+	/**
+	 * Whether the current request is a translation editor preview opened by a user allowed to translate: only then
+	 * are all the gettext rows of the language loaded. Anyone can add ?trp-edit-translation=preview to a URL.
+	 *
+	 * @return bool
+	 */
 	protected function is_translation_editor_preview() {
-		return isset( $_REQUEST['trp-edit-translation'] ) && $_REQUEST['trp-edit-translation'] === 'preview';
+		return trp_is_authorized_translation_editor_preview();
 	}
 
 	/**

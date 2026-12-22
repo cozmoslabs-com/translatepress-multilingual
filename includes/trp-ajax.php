@@ -53,6 +53,16 @@ class TRP_Ajax{
         }
 
         if ( $this->connect_to_db() ){
+            // Before any query that uses the posted languages: the regex above only checks their characters.
+            $settings = $this->get_trp_settings();
+            if ( $settings === false ) {
+                $this->return_error();
+            }
+            if ( !$this->languages_match_settings( $settings, $_POST['language'], $_POST['original_language'] ) ) {//phpcs:ignore
+                echo json_encode( 'TranslatePress Error: Invalid language code', self::SAFE_JSON_FLAGS );
+                exit;
+            }
+
             require_once dirname(__FILE__) . '/class-dynamic-cache-store.php';
             $this->output_translations(
             	$this->sanitize_strings( $_POST['originals'] ),//phpcs:ignore
@@ -254,6 +264,49 @@ class TRP_Ajax{
     }
 
     /**
+     * Read the trp_settings option straight from the options table: get_option() is not available here.
+     *
+     * @return array|false  The settings, or false when the row cannot be read or lacks the languages.
+     */
+    protected function get_trp_settings(){
+        $sql = "SELECT option_value FROM `{$this->table_prefix}options` WHERE option_name = 'trp_settings' LIMIT 1";
+        try {
+            $result = mysqli_query( $this->connection, $sql );
+        } catch ( Exception $e ) {
+            return false;
+        }
+        $row = $result ? mysqli_fetch_assoc( $result ) : null;
+        if ( !$row || !is_string( $row['option_value'] ) ) {
+            return false;
+        }
+
+        $settings = @unserialize( $row['option_value'], array( 'allowed_classes' => false ) );//phpcs:ignore
+
+        if ( !is_array( $settings ) || empty( $settings['default-language'] ) || !is_string( $settings['default-language'] )
+             || empty( $settings['translation-languages'] ) || !is_array( $settings['translation-languages'] ) ) {
+            return false;
+        }
+
+        return $settings;
+    }
+
+    /**
+     * Whether the posted languages are the site's: language a translation language other than the default one,
+     * original_language the default language. The admin-ajax endpoint
+     * ( TRP_Editor_Api_Regular_Strings::get_translations_domchanges() ) takes both from the settings too.
+     *
+     * @param array  $settings          trp_settings, from get_trp_settings().
+     * @param string $language          Posted language to translate into.
+     * @param string $original_language Posted language to translate from.
+     * @return bool
+     */
+    protected function languages_match_settings( $settings, $language, $original_language ){
+        return $original_language === $settings['default-language']
+               && $language !== $settings['default-language']
+               && in_array( $language, $settings['translation-languages'], true );
+    }
+
+    /**
      * Output translation for given strings.
      *
      * @param array $strings            Array of string to translate.
@@ -261,7 +314,7 @@ class TRP_Ajax{
      * @param string $original_language Language to translate from. Default language.
      */
     protected function output_translations( $strings, $skip_machine_translation, $language, $original_language ){
-        $sql = 'SELECT original, translated, status FROM ' . TRP_Dynamic_Cache_Store::table_name( $this->table_prefix, $original_language, $language ) . ' WHERE original IN (\'' . implode( "','", $strings ) .'\') AND status != 0';
+        $sql = 'SELECT original, translated, status FROM `' . TRP_Dynamic_Cache_Store::table_name( $this->table_prefix, $original_language, $language ) . '` WHERE original IN (\'' . implode( "','", $strings ) .'\') AND status != 0';
         try {
             $result = mysqli_query( $this->connection, $sql );
         }catch(Throwable $e){

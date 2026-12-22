@@ -10,8 +10,14 @@ class TRP_Step_AI_API_Key implements TRP_Onboarding_Step_Interface {
 
     public function handle($data) {
 
+        // Checked before the license is saved or sent anywhere.
+        $nonce = isset($data['_wpnonce_trp_onboarding_ai_api_key']) ? sanitize_text_field( wp_unslash( $data['_wpnonce_trp_onboarding_ai_api_key'] ) ) : '';
+        if (!wp_verify_nonce($nonce, 'trp_onboarding_ai_api_key')) {
+            $this->errors->add('nonce_fail_license', __('The link you followed has expired. Please reload the page and try again.', 'translatepress-multilingual'));
+            return;
+        }
+
         // Handle license activation
-        $nonce = isset($data['_wpnonce_trp_onboarding_ai_api_key']) ? $data['_wpnonce_trp_onboarding_ai_api_key'] : '';
         $license = isset($data['trp_license']) ? $data['trp_license'] : '';
 
         if(!empty($license)){
@@ -27,9 +33,7 @@ class TRP_Step_AI_API_Key implements TRP_Onboarding_Step_Interface {
             $trp->get_component('plugin_updater')->force_check_tp_api_key('true');
         }
 
-        if (!wp_verify_nonce($nonce, 'trp_onboarding_ai_api_key')) {
-            $this->errors->add('nonce_fail_license', __('The link you followed has expired. Please reload the page and try again.', 'translatepress-multilingual'));
-        } elseif(empty($license)) {
+        if(empty($license)) {
             $this->errors->add('empty_license', __('Your TranslatePress license key is invalid or missing.', 'translatepress-multilingual'));
         } else {
             // Check license validation results after activation attempt

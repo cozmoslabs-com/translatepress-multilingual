@@ -34,7 +34,8 @@ class TRP_Step_Languages implements TRP_Onboarding_Step_Interface {
     }
 
     public function handle($data) {
-        if (!wp_verify_nonce($data['_wpnonce_trp_onboarding_languages'], 'trp_onboarding_languages')) {
+        $nonce = isset($data['_wpnonce_trp_onboarding_languages']) ? sanitize_text_field( wp_unslash( $data['_wpnonce_trp_onboarding_languages'] ) ) : '';
+        if (!wp_verify_nonce($nonce, 'trp_onboarding_languages')) {
             $this->errors->add('nonce_fail_languages', __('The link you followed has expired. Please reload the page and try again.', 'translatepress-multilingual'));
         } elseif (empty($data['default_language'])) {
             $this->errors->add('empty_default_language', __('You need to select a default language.', 'translatepress-multilingual'));

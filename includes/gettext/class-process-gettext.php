@@ -626,12 +626,15 @@ class TRP_Process_Gettext {
     }
 
     /**
-     * Return whether the current request is a translation editor preview.
+     * Return whether the current request is a translation editor preview opened by a user allowed to translate.
+     *
+     * Not the query parameter alone: anyone can add ?trp-edit-translation=preview to a URL. On a default-language
+     * page it had gettext wrapped for a visitor who never gets the editor pipeline that removes the wrappers.
      *
      * @return bool
      */
     protected function is_translation_editor_preview() {
-        return isset( $_REQUEST['trp-edit-translation'] ) && $_REQUEST['trp-edit-translation'] === 'preview';
+        return trp_is_authorized_translation_editor_preview();
     }
 
     /**

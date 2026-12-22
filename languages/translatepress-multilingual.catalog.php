@@ -352,6 +352,7 @@
 <?php __("Finalize", "translatepress-multilingual"); ?>
 <?php __("Exit Setup", "translatepress-multilingual"); ?>
 <?php __("Upgrade", "translatepress-multilingual"); ?>
+<?php __("The link you followed has expired. Please reload the page and try again.", "translatepress-multilingual"); ?>
 <?php __("Nothing here", "translatepress-multilingual"); ?>
 <?php __("Your <strong>TranslatePress</strong> license is missing or invalid. <br/>Please %1$sregister your copy%2$s to enable automatic website translation via TranslatePress AI, premium addons, automatic updates and support. Need a license key? %3$sPurchase one now%4$s", "translatepress-multilingual"); ?>
 <?php __("Your license is disabled for this URL. Re-enable it from <a target=\"_blank\" href=\"https://translatepress.com/account/?utm_source=wp-dashboard&utm_medium=client-site&utm_campaign=license-deactivated\">https://translatepress.com/account</a> -> Manage Sites.", "translatepress-multilingual"); ?>
@@ -903,7 +904,6 @@
 <?php __("Install TranslatePress Pro", "translatepress-multilingual"); ?>
 <?php __("This add-on is not available on your current plan.", "translatepress-multilingual"); ?>
 <?php __("Continue", "translatepress-multilingual"); ?>
-<?php __("The link you followed has expired. Please reload the page and try again.", "translatepress-multilingual"); ?>
 <?php __("Your license key is disabled for this URL. Re-enable it from <a target=\"_blank\" href=\"https://translatepress.com/account/?utm_source=tp-onboarding&utm_medium=client-site&utm_campaign=activate-license\">https://translatepress.com/account</a> -> Manage Sites.", "translatepress-multilingual"); ?>
 <?php __("<p><strong>License key mismatch.</strong> The license you entered doesn't match the TranslatePress version you have installed.</p><p>Please check that you've installed the correct version for your license from your TranslatePress account.</p>", "translatepress-multilingual"); ?>
 <?php __("TranslatePress Account", "translatepress-multilingual"); ?>

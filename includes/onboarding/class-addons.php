@@ -11,6 +11,12 @@ class TRP_Step_Addons implements TRP_Onboarding_Step_Interface {
         $this->addons = $this->get_addons();
     }
     public function handle($data) {
+        $nonce = isset( $data['_wpnonce_trp_onboarding_addons'] ) ? sanitize_text_field( wp_unslash( $data['_wpnonce_trp_onboarding_addons'] ) ) : '';
+        if ( ! wp_verify_nonce( $nonce, 'trp_onboarding_addons' ) ) {
+            $this->errors->add( 'nonce_fail_addons', __( 'The link you followed has expired. Please reload the page and try again.', 'translatepress-multilingual' ) );
+            return;
+        }
+
         if ($this->errors->has_errors()) {
             wp_redirect(add_query_arg(['step' => 'languages', 'status' => 'error']));
             exit;
@@ -176,7 +182,7 @@ class TRP_Step_Addons implements TRP_Onboarding_Step_Interface {
         <?php endif; ?>
 
         <form method="post">
-            <?php wp_nonce_field('trp_onboarding_addons'); ?>
+            <?php wp_nonce_field('trp_onboarding_addons', '_wpnonce_trp_onboarding_addons'); ?>
             <?php
             $addons = $this->get_addons();
             foreach ( $addons as $type => $addon_type ) : ?>

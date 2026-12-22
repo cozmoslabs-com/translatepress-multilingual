@@ -2,14 +2,14 @@
 # This file is distributed under the GPL2.
 msgid ""
 msgstr ""
-"Project-Id-Version: TranslatePress Multilingual 3.4.2\n"
+"Project-Id-Version: TranslatePress Multilingual 3.4.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/translatepress\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-15T10:57:39+02:00\n"
+"POT-Creation-Date: 2026-12-22T18:17:35+02:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: translatepress-multilingual\n"
@@ -60,7 +60,7 @@ msgid "<strong>Extra Languages add-on</strong> requires TranslatePress version %
 msgstr ""
 
 #: add-ons-advanced/extra-languages/class-extra-languages.php:157
-#: add-ons-advanced/seo-pack/class-seo-pack.php:883
+#: add-ons-advanced/seo-pack/class-seo-pack.php:889
 #: add-ons-pro/multiple-domains/class-multiple-domains.php:583
 #: includes/class-error-manager.php:170
 #: includes/class-plugin-notices.php:359
@@ -230,11 +230,11 @@ msgstr ""
 msgid "Search WooCommerce Slugs"
 msgstr ""
 
-#: add-ons-advanced/seo-pack/class-seo-pack.php:878
+#: add-ons-advanced/seo-pack/class-seo-pack.php:884
 msgid "Automatic and manual slug translation changes performed when <strong>TranslatePress - Multilingual</strong> 2.8.4 was active had to be removed because of some issues with that version. All slug translations from before that version are now in use. Thank you for understanding!"
 msgstr ""
 
-#: add-ons-advanced/seo-pack/class-seo-pack.php:879
+#: add-ons-advanced/seo-pack/class-seo-pack.php:885
 msgid "If you absolutely need them, the removed translations can be found in tables trp_slug_original_obsolete and trp_slug_translation_obsolete."
 msgstr ""
 
@@ -257,7 +257,7 @@ msgstr ""
 #: add-ons-pro/automatic-language-detection/partials/general-settings.php:6
 #: includes/class-translation-manager.php:208
 #: includes/import-export/class-import-export-writer.php:98
-#: includes/onboarding/class-addons.php:77
+#: includes/onboarding/class-addons.php:83
 #: partials/addons-settings-page.php:81
 msgid "Automatic User Language Detection"
 msgstr ""
@@ -468,7 +468,7 @@ msgid " Or %1$spurchase one here%2$s"
 msgstr ""
 
 #: add-ons-pro/multiple-domains/class-multiple-domains.php:382
-#: includes/onboarding/class-addons.php:101
+#: includes/onboarding/class-addons.php:107
 #: partials/addons-settings-page.php:113
 msgid "Different Domain per Language"
 msgstr ""
@@ -1060,7 +1060,7 @@ msgstr ""
 #: includes/advanced-settings/separators.php:95
 #: includes/class-language-switcher-tab.php:396
 #: includes/class-language-switcher-tab.php:414
-#: includes/class-onboarding.php:124
+#: includes/class-onboarding.php:139
 #: includes/elementor/class-language-switcher-widget.php:20
 #: includes/elementor/class-language-switcher-widget.php:51
 #: partials/main-settings-page.php:121
@@ -1148,7 +1148,7 @@ msgid "The license key to activate."
 msgstr ""
 
 #: includes/class-abilities.php:129
-#: includes/onboarding/class-autotranslation.php:110
+#: includes/onboarding/class-autotranslation.php:113
 #: partials/machine-translation-settings-page.php:47
 msgid "Enable Automatic Translation"
 msgstr ""
@@ -1261,8 +1261,8 @@ msgstr ""
 #. translators: %s: license expiration date
 #: includes/class-abilities.php:539
 #: includes/class-ai-api-key-check.php:252
-#: includes/onboarding/class-ai-api-key.php:61
-#: includes/onboarding/class-autotranslation.php:74
+#: includes/onboarding/class-ai-api-key.php:65
+#: includes/onboarding/class-autotranslation.php:77
 #, php-format
 msgid "Your license key expired on %s."
 msgstr ""
@@ -1273,17 +1273,17 @@ msgstr ""
 
 #: includes/class-abilities.php:545
 #: includes/class-ai-api-key-check.php:257
-#: includes/onboarding/class-ai-api-key.php:66
-#: includes/onboarding/class-autotranslation.php:79
+#: includes/onboarding/class-ai-api-key.php:70
+#: includes/onboarding/class-autotranslation.php:82
 msgid "Your license key has been disabled."
 msgstr ""
 
 #: includes/class-abilities.php:547
 #: includes/class-ai-api-key-check.php:176
 #: includes/class-ai-api-key-check.php:260
-#: includes/onboarding/class-ai-api-key.php:33
-#: includes/onboarding/class-ai-api-key.php:69
-#: includes/onboarding/class-autotranslation.php:82
+#: includes/onboarding/class-ai-api-key.php:37
+#: includes/onboarding/class-ai-api-key.php:73
+#: includes/onboarding/class-autotranslation.php:85
 msgid "Your TranslatePress license key is invalid or missing."
 msgstr ""
 
@@ -1297,8 +1297,8 @@ msgstr ""
 
 #: includes/class-abilities.php:554
 #: includes/class-ai-api-key-check.php:277
-#: includes/onboarding/class-ai-api-key.php:79
-#: includes/onboarding/class-autotranslation.php:92
+#: includes/onboarding/class-ai-api-key.php:83
+#: includes/onboarding/class-autotranslation.php:95
 msgid "Your license key has reached its activation limit."
 msgstr ""
 
@@ -1355,8 +1355,8 @@ msgstr ""
 #: includes/class-advanced-tab.php:666
 #: includes/class-advanced-tab.php:728
 #: includes/class-advanced-tab.php:802
-#: includes/onboarding/class-languages.php:124
-#: includes/onboarding/class-languages.php:151
+#: includes/onboarding/class-languages.php:125
+#: includes/onboarding/class-languages.php:152
 #: partials/main-settings-language-selector.php:127
 msgid "Remove"
 msgstr ""
@@ -1378,8 +1378,8 @@ msgstr ""
 #: includes/class-ai-api-key-check.php:241
 #: includes/class-ai-api-key-check.php:286
 #: includes/class-ai-api-key-check.php:360
-#: includes/onboarding/class-ai-api-key.php:85
-#: includes/onboarding/class-autotranslation.php:98
+#: includes/onboarding/class-ai-api-key.php:89
+#: includes/onboarding/class-autotranslation.php:101
 msgid "An error occurred, please try again."
 msgstr ""
 
@@ -1623,7 +1623,7 @@ msgid "Change language to %s"
 msgstr ""
 
 #: includes/class-machine-translation-tab.php:26
-#: includes/class-onboarding.php:125
+#: includes/class-onboarding.php:140
 #: partials/machine-translation-settings-page.php:39
 msgid "Automatic Translation"
 msgstr ""
@@ -1659,40 +1659,51 @@ msgstr ""
 msgid "Please enter your Google Translate key."
 msgstr ""
 
-#: includes/class-onboarding.php:52
+#: includes/class-onboarding.php:66
 msgid "Not TranslatePress onboarding page."
 msgstr ""
 
-#: includes/class-onboarding.php:69
+#: includes/class-onboarding.php:83
 #, php-format
 msgid "Step %s does not exist"
 msgstr ""
 
-#: includes/class-onboarding.php:122
+#: includes/class-onboarding.php:137
 msgid "Welcome"
 msgstr ""
 
-#: includes/class-onboarding.php:123
+#: includes/class-onboarding.php:138
 msgid "Add Languages"
 msgstr ""
 
-#: includes/class-onboarding.php:126
+#: includes/class-onboarding.php:141
 msgid "Enable Addons"
 msgstr ""
 
-#: includes/class-onboarding.php:127
+#: includes/class-onboarding.php:142
 msgid "Finalize"
 msgstr ""
 
-#: includes/class-onboarding.php:132
+#: includes/class-onboarding.php:147
 msgid "Exit Setup"
 msgstr ""
 
-#: includes/class-onboarding.php:134
+#: includes/class-onboarding.php:149
 msgid "Upgrade"
 msgstr ""
 
-#: includes/class-onboarding.php:162
+#: includes/class-onboarding.php:187
+#: includes/onboarding/class-addons.php:16
+#: includes/onboarding/class-ai-api-key.php:16
+#: includes/onboarding/class-autotranslation.php:18
+#: includes/onboarding/class-finish.php:18
+#: includes/onboarding/class-languages.php:39
+#: includes/onboarding/class-switcher.php:27
+#: includes/onboarding/class-welcome.php:14
+msgid "The link you followed has expired. Please reload the page and try again."
+msgstr ""
+
+#: includes/class-onboarding.php:202
 msgid "Nothing here"
 msgstr ""
 
@@ -2550,67 +2561,67 @@ msgstr ""
 msgid "Upgrade to Pro"
 msgstr ""
 
-#: includes/class-translation-render.php:167
+#: includes/class-translation-render.php:169
 msgid "Description"
 msgstr ""
 
-#: includes/class-translation-render.php:173
+#: includes/class-translation-render.php:175
 msgid "Article Section"
 msgstr ""
 
-#: includes/class-translation-render.php:179
+#: includes/class-translation-render.php:181
 msgid "Article Tag"
 msgstr ""
 
-#: includes/class-translation-render.php:185
+#: includes/class-translation-render.php:187
 msgid "OG Title"
 msgstr ""
 
-#: includes/class-translation-render.php:191
+#: includes/class-translation-render.php:193
 msgid "OG Site Name"
 msgstr ""
 
-#: includes/class-translation-render.php:197
+#: includes/class-translation-render.php:199
 msgid "OG Description"
 msgstr ""
 
-#: includes/class-translation-render.php:203
+#: includes/class-translation-render.php:205
 msgid "OG Image Alt"
 msgstr ""
 
-#: includes/class-translation-render.php:209
+#: includes/class-translation-render.php:211
 msgid "Twitter Title"
 msgstr ""
 
-#: includes/class-translation-render.php:215
+#: includes/class-translation-render.php:217
 msgid "Twitter Description"
 msgstr ""
 
-#: includes/class-translation-render.php:221
+#: includes/class-translation-render.php:223
 msgid "Twitter Image Alt"
 msgstr ""
 
-#: includes/class-translation-render.php:225
+#: includes/class-translation-render.php:227
 msgid "Page Title"
 msgstr ""
 
-#: includes/class-translation-render.php:231
+#: includes/class-translation-render.php:233
 msgid "Dublin Core Title"
 msgstr ""
 
-#: includes/class-translation-render.php:237
+#: includes/class-translation-render.php:239
 msgid "Dublin Core Description"
 msgstr ""
 
-#: includes/class-translation-render.php:243
+#: includes/class-translation-render.php:245
 msgid "OG Image"
 msgstr ""
 
-#: includes/class-translation-render.php:249
+#: includes/class-translation-render.php:251
 msgid "OG Image Secure URL"
 msgstr ""
 
-#: includes/class-translation-render.php:255
+#: includes/class-translation-render.php:257
 msgid "Twitter Image"
 msgstr ""
 
@@ -3513,37 +3524,37 @@ msgid "TranslatePress Import & Export Translations"
 msgstr ""
 
 #: includes/import-export/class-import-export-writer.php:95
-#: includes/onboarding/class-addons.php:51
+#: includes/onboarding/class-addons.php:57
 #: partials/addons-settings-page.php:41
 msgid "SEO Pack"
 msgstr ""
 
 #: includes/import-export/class-import-export-writer.php:96
-#: includes/onboarding/class-addons.php:57
+#: includes/onboarding/class-addons.php:63
 #: partials/addons-settings-page.php:58
 msgid "Multiple Languages"
 msgstr ""
 
 #: includes/import-export/class-import-export-writer.php:97
-#: includes/onboarding/class-addons.php:71
+#: includes/onboarding/class-addons.php:77
 #: partials/addons-settings-page.php:73
 msgid "DeepL Automatic Translation"
 msgstr ""
 
 #: includes/import-export/class-import-export-writer.php:99
-#: includes/onboarding/class-addons.php:83
+#: includes/onboarding/class-addons.php:89
 #: partials/addons-settings-page.php:89
 msgid "Translator Accounts"
 msgstr ""
 
 #: includes/import-export/class-import-export-writer.php:100
-#: includes/onboarding/class-addons.php:89
+#: includes/onboarding/class-addons.php:95
 #: partials/addons-settings-page.php:97
 msgid "Browse As User Role"
 msgstr ""
 
 #: includes/import-export/class-import-export-writer.php:101
-#: includes/onboarding/class-addons.php:95
+#: includes/onboarding/class-addons.php:101
 #: partials/addons-settings-page.php:105
 msgid "Navigation Based on Language"
 msgstr ""
@@ -4031,13 +4042,13 @@ msgid "Your free account includes: "
 msgstr ""
 
 #: includes/mtapi/functions.php:74
-#: includes/onboarding/class-autotranslation.php:187
+#: includes/onboarding/class-autotranslation.php:190
 #: partials/ai-api-key-settings-page.php:127
 msgid "Access to TranslatePress AI for instant automatic translations"
 msgstr ""
 
 #: includes/mtapi/functions.php:79
-#: includes/onboarding/class-autotranslation.php:192
+#: includes/onboarding/class-autotranslation.php:195
 #: partials/ai-api-key-settings-page.php:132
 msgid "2000 AI words to translate automatically"
 msgstr ""
@@ -4062,7 +4073,7 @@ msgid "You have a valid %s <strong>license</strong>."
 msgstr ""
 
 #: includes/mtapi/functions.php:150
-#: includes/onboarding/class-autotranslation.php:256
+#: includes/onboarding/class-autotranslation.php:259
 msgid " words remaining. "
 msgstr ""
 
@@ -4085,298 +4096,289 @@ msgid "Manage your license & quota on the %s"
 msgstr ""
 
 #: includes/mtapi/functions.php:177
-#: includes/onboarding/class-autotranslation.php:267
+#: includes/onboarding/class-autotranslation.php:270
 msgid "TranslatePress.com Account Page"
 msgstr ""
 
-#: includes/onboarding/class-addons.php:45
+#: includes/onboarding/class-addons.php:51
 #: partials/addons-settings-page.php:38
 msgid "Advanced Add-ons"
 msgstr ""
 
-#: includes/onboarding/class-addons.php:46
+#: includes/onboarding/class-addons.php:52
 #: partials/addons-settings-page.php:38
 msgid "These addons extend your translation plugin and are available in the Developer, Business and Personal plans."
 msgstr ""
 
-#: includes/onboarding/class-addons.php:52
+#: includes/onboarding/class-addons.php:58
 msgid "SEO support for page slug, page title, description and Facebook and Twitter social graph information. The HTML lang attribute is properly set."
 msgstr ""
 
-#: includes/onboarding/class-addons.php:58
+#: includes/onboarding/class-addons.php:64
 #: partials/addons-settings-page.php:59
 msgid "Add as many languages as you need for your project to go global. Publish your language only when all your translations are done."
 msgstr ""
 
-#: includes/onboarding/class-addons.php:65
+#: includes/onboarding/class-addons.php:71
 #: partials/addons-settings-page.php:68
 msgid "Pro Add-ons"
 msgstr ""
 
-#: includes/onboarding/class-addons.php:66
+#: includes/onboarding/class-addons.php:72
 #: partials/addons-settings-page.php:68
 msgid "These addons extend your translation plugin and are available in the Business and Developer plans."
 msgstr ""
 
-#: includes/onboarding/class-addons.php:72
+#: includes/onboarding/class-addons.php:78
 #: partials/addons-settings-page.php:74
 msgid "Automatically translate your website through the DeepL API."
 msgstr ""
 
-#: includes/onboarding/class-addons.php:78
+#: includes/onboarding/class-addons.php:84
 #: partials/addons-settings-page.php:82
 msgid "Prompts visitors to switch to their preferred language based on their browser settings or IP address and remembers the last visited language."
 msgstr ""
 
-#: includes/onboarding/class-addons.php:84
+#: includes/onboarding/class-addons.php:90
 #: partials/addons-settings-page.php:90
 msgid "Create translator accounts for new users or allow existing users that are not administrators to translate your website."
 msgstr ""
 
-#: includes/onboarding/class-addons.php:90
+#: includes/onboarding/class-addons.php:96
 #: partials/addons-settings-page.php:98
 msgid "Navigate your website just like a particular user role would. Really useful for dynamic content or hidden content that appears for particular users."
 msgstr ""
 
-#: includes/onboarding/class-addons.php:96
+#: includes/onboarding/class-addons.php:102
 #: partials/addons-settings-page.php:106
 msgid "Configure different menu items for different languages."
 msgstr ""
 
-#: includes/onboarding/class-addons.php:102
+#: includes/onboarding/class-addons.php:108
 #: partials/addons-settings-page.php:114
 msgid "Connect separate domains or subdomains to each of your translated versions. Strengthen your brand’s local identity and boost SEO performance for every language you support."
 msgstr ""
 
-#: includes/onboarding/class-addons.php:148
+#: includes/onboarding/class-addons.php:154
 msgid "Enable Modules"
 msgstr ""
 
-#: includes/onboarding/class-addons.php:149
+#: includes/onboarding/class-addons.php:155
 msgid "Enable Add-on modules to extend TranslatePress and enhance the functionality of your translated site."
 msgstr ""
 
-#: includes/onboarding/class-addons.php:157
+#: includes/onboarding/class-addons.php:163
 msgid "TranslatePress Pro is active. Activate your license key to unlock the Pro add-ons below."
 msgstr ""
 
-#: includes/onboarding/class-addons.php:158
-#: includes/onboarding/class-languages.php:159
+#: includes/onboarding/class-addons.php:164
+#: includes/onboarding/class-languages.php:160
 msgid "Activate license"
 msgstr ""
 
-#: includes/onboarding/class-addons.php:164
-#: includes/onboarding/class-languages.php:163
+#: includes/onboarding/class-addons.php:170
+#: includes/onboarding/class-languages.php:164
 msgid "TranslatePress Pro is installed but not activated yet."
 msgstr ""
 
-#: includes/onboarding/class-addons.php:165
-#: includes/onboarding/class-languages.php:164
+#: includes/onboarding/class-addons.php:171
+#: includes/onboarding/class-languages.php:165
 msgid "Opens your Plugins page (filtered to TranslatePress) in a new tab. Activate the TranslatePress Pro plugin there, then return to this tab — it will update automatically."
 msgstr ""
 
-#: includes/onboarding/class-addons.php:165
-#: includes/onboarding/class-languages.php:164
+#: includes/onboarding/class-addons.php:171
+#: includes/onboarding/class-languages.php:165
 msgid "Activate TranslatePress Pro ↗"
 msgstr ""
 
-#: includes/onboarding/class-addons.php:171
+#: includes/onboarding/class-addons.php:177
 msgid "More functionality with TranslatePress Pro."
 msgstr ""
 
-#: includes/onboarding/class-addons.php:172
-#: includes/onboarding/class-languages.php:169
+#: includes/onboarding/class-addons.php:178
+#: includes/onboarding/class-languages.php:170
 #: partials/ai-api-key-settings-page.php:226
 msgid "Upgrade now ↗"
 msgstr ""
 
-#: includes/onboarding/class-addons.php:174
-#: includes/onboarding/class-languages.php:171
+#: includes/onboarding/class-addons.php:180
+#: includes/onboarding/class-languages.php:172
 msgid "Already a Pro User?"
 msgstr ""
 
-#: includes/onboarding/class-addons.php:174
-#: includes/onboarding/class-autotranslation.php:196
-#: includes/onboarding/class-languages.php:171
+#: includes/onboarding/class-addons.php:180
+#: includes/onboarding/class-autotranslation.php:199
+#: includes/onboarding/class-languages.php:172
 msgid "Opens the WordPress “Add Plugins” page in a new tab. Upload and activate the TranslatePress Pro plugin there, then return to this tab — it will update automatically."
 msgstr ""
 
-#: includes/onboarding/class-addons.php:174
-#: includes/onboarding/class-languages.php:171
+#: includes/onboarding/class-addons.php:180
+#: includes/onboarding/class-languages.php:172
 msgid "Install TranslatePress Pro"
 msgstr ""
 
-#: includes/onboarding/class-addons.php:234
+#: includes/onboarding/class-addons.php:240
 msgid "This add-on is not available on your current plan."
 msgstr ""
 
-#: includes/onboarding/class-addons.php:246
-#: includes/onboarding/class-autotranslation.php:164
-#: includes/onboarding/class-autotranslation.php:273
-#: includes/onboarding/class-languages.php:130
+#: includes/onboarding/class-addons.php:252
+#: includes/onboarding/class-autotranslation.php:167
+#: includes/onboarding/class-autotranslation.php:276
+#: includes/onboarding/class-languages.php:131
 #: includes/onboarding/class-switcher.php:322
-#: includes/onboarding/class-welcome.php:43
+#: includes/onboarding/class-welcome.php:44
 msgid "Continue"
 msgstr ""
 
-#: includes/onboarding/class-ai-api-key.php:31
-#: includes/onboarding/class-autotranslation.php:16
-#: includes/onboarding/class-finish.php:17
-#: includes/onboarding/class-languages.php:38
-#: includes/onboarding/class-switcher.php:27
-#: includes/onboarding/class-welcome.php:13
-msgid "The link you followed has expired. Please reload the page and try again."
-msgstr ""
-
-#: includes/onboarding/class-ai-api-key.php:73
+#: includes/onboarding/class-ai-api-key.php:77
 msgid "Your license key is disabled for this URL. Re-enable it from <a target=\"_blank\" href=\"https://translatepress.com/account/?utm_source=tp-onboarding&utm_medium=client-site&utm_campaign=activate-license\">https://translatepress.com/account</a> -> Manage Sites."
 msgstr ""
 
-#: includes/onboarding/class-ai-api-key.php:76
-#: includes/onboarding/class-autotranslation.php:89
+#: includes/onboarding/class-ai-api-key.php:80
+#: includes/onboarding/class-autotranslation.php:92
 msgid "<p><strong>License key mismatch.</strong> The license you entered doesn't match the TranslatePress version you have installed.</p><p>Please check that you've installed the correct version for your license from your TranslatePress account.</p>"
 msgstr ""
 
-#: includes/onboarding/class-ai-api-key.php:102
+#: includes/onboarding/class-ai-api-key.php:106
 msgid "TranslatePress Account"
 msgstr ""
 
-#: includes/onboarding/class-ai-api-key.php:135
+#: includes/onboarding/class-ai-api-key.php:139
 msgid "« Go Back"
 msgstr ""
 
-#: includes/onboarding/class-autotranslation.php:86
+#: includes/onboarding/class-autotranslation.php:89
 msgid "Your license key is disabled for this URL. Re-enable it from <a target=\"_blank\" href=\"https://translatepress.com/account/?utm_source=tp-onboarding&utm_medium=client-site&utm_campaign=tp-ai\">https://translatepress.com/account</a> -> Manage Sites."
 msgstr ""
 
-#: includes/onboarding/class-autotranslation.php:111
+#: includes/onboarding/class-autotranslation.php:114
 msgid "Automatically translate your website using TranslatePress AI."
 msgstr ""
 
-#: includes/onboarding/class-autotranslation.php:139
+#: includes/onboarding/class-autotranslation.php:142
 msgid "your account."
 msgstr ""
 
-#: includes/onboarding/class-autotranslation.php:167
-#: includes/onboarding/class-autotranslation.php:200
+#: includes/onboarding/class-autotranslation.php:170
+#: includes/onboarding/class-autotranslation.php:203
 msgid "Skip and continue with manual translation »"
 msgstr ""
 
-#: includes/onboarding/class-autotranslation.php:184
+#: includes/onboarding/class-autotranslation.php:187
 msgid "Creating a free account includes: "
 msgstr ""
 
-#: includes/onboarding/class-autotranslation.php:196
+#: includes/onboarding/class-autotranslation.php:199
 msgid "Are you a TranslatePress PRO user?"
 msgstr ""
 
-#: includes/onboarding/class-autotranslation.php:196
+#: includes/onboarding/class-autotranslation.php:199
 msgid "Install TranslatePress Pro."
 msgstr ""
 
-#: includes/onboarding/class-autotranslation.php:276
+#: includes/onboarding/class-autotranslation.php:279
 msgid "Skip this step"
 msgstr ""
 
-#: includes/onboarding/class-finish.php:29
+#: includes/onboarding/class-finish.php:31
 msgid "The email address you added is incorrect."
 msgstr ""
 
-#: includes/onboarding/class-finish.php:45
+#: includes/onboarding/class-finish.php:47
 msgid "Setup Complete"
 msgstr ""
 
-#: includes/onboarding/class-finish.php:48
+#: includes/onboarding/class-finish.php:50
 msgid "You're ready to start translating!"
 msgstr ""
 
-#: includes/onboarding/class-finish.php:49
+#: includes/onboarding/class-finish.php:51
 msgid "You have successfully set up TranslatePress for your website."
 msgstr ""
 
-#: includes/onboarding/class-finish.php:54
+#: includes/onboarding/class-finish.php:56
 msgid "Receive "
 msgstr ""
 
-#: includes/onboarding/class-finish.php:55
+#: includes/onboarding/class-finish.php:57
 msgid "Yes, send me multilingual growth tips."
 msgstr ""
 
-#: includes/onboarding/class-finish.php:66
+#: includes/onboarding/class-finish.php:68
 msgid "Start translating"
 msgstr ""
 
-#: includes/onboarding/class-finish.php:69
+#: includes/onboarding/class-finish.php:71
 msgid "Sign Up and Start translating"
 msgstr ""
 
-#: includes/onboarding/class-languages.php:40
+#: includes/onboarding/class-languages.php:41
 msgid "You need to select a default language."
 msgstr ""
 
-#: includes/onboarding/class-languages.php:42
+#: includes/onboarding/class-languages.php:43
 msgid "You are trying to add an invalid default language. Please select a valid option."
 msgstr ""
 
-#: includes/onboarding/class-languages.php:44
+#: includes/onboarding/class-languages.php:45
 msgid "Please add an additional language."
 msgstr ""
 
-#: includes/onboarding/class-languages.php:49
+#: includes/onboarding/class-languages.php:50
 msgid "You are trying to add an invalid additional language. Please select a valid option."
 msgstr ""
 
-#: includes/onboarding/class-languages.php:88
+#: includes/onboarding/class-languages.php:89
 msgid "Configure Site Languages"
 msgstr ""
 
-#: includes/onboarding/class-languages.php:89
+#: includes/onboarding/class-languages.php:90
 msgid "Select the default and additional languages for your website."
 msgstr ""
 
-#: includes/onboarding/class-languages.php:90
+#: includes/onboarding/class-languages.php:91
 msgid "You can edit your site languages at any point."
 msgstr ""
 
-#: includes/onboarding/class-languages.php:93
+#: includes/onboarding/class-languages.php:94
 #: partials/main-settings-page.php:19
 msgid "Default Language"
 msgstr ""
 
-#: includes/onboarding/class-languages.php:104
+#: includes/onboarding/class-languages.php:105
 #: partials/main-settings-page.php:29
 msgid "Select the language your content is written in."
 msgstr ""
 
-#: includes/onboarding/class-languages.php:109
-#: includes/onboarding/class-languages.php:136
+#: includes/onboarding/class-languages.php:110
+#: includes/onboarding/class-languages.php:137
 msgid "Additional Language"
 msgstr ""
 
-#: includes/onboarding/class-languages.php:111
+#: includes/onboarding/class-languages.php:112
 msgid "Choose a secondary language..."
 msgstr ""
 
-#: includes/onboarding/class-languages.php:121
-#: includes/onboarding/class-languages.php:148
+#: includes/onboarding/class-languages.php:122
+#: includes/onboarding/class-languages.php:149
 #: partials/main-settings-language-selector.php:39
 #: partials/main-settings-language-selector.php:118
 msgid "Slug"
 msgstr ""
 
-#: includes/onboarding/class-languages.php:128
+#: includes/onboarding/class-languages.php:129
 msgid "Add Language"
 msgstr ""
 
-#: includes/onboarding/class-languages.php:138
+#: includes/onboarding/class-languages.php:139
 msgid "Choose a language..."
 msgstr ""
 
-#: includes/onboarding/class-languages.php:158
+#: includes/onboarding/class-languages.php:159
 msgid "TranslatePress Pro is active. Activate your license key to add more languages."
 msgstr ""
 
-#: includes/onboarding/class-languages.php:168
+#: includes/onboarding/class-languages.php:169
 msgid "Add more than two languages with TranslatePress Pro."
 msgstr ""
 
@@ -4438,19 +4440,19 @@ msgstr ""
 msgid "Transparent"
 msgstr ""
 
-#: includes/onboarding/class-welcome.php:39
+#: includes/onboarding/class-welcome.php:40
 msgid "Welcome to TranslatePress"
 msgstr ""
 
-#: includes/onboarding/class-welcome.php:40
+#: includes/onboarding/class-welcome.php:41
 msgid "Quick guided setup to configure TranslatePress in no time!"
 msgstr ""
 
-#: includes/onboarding/class-welcome.php:42
+#: includes/onboarding/class-welcome.php:43
 msgid "It takes less than a minute."
 msgstr ""
 
-#: includes/onboarding/class-welcome.php:45
+#: includes/onboarding/class-welcome.php:46
 msgid "I have an export file from another site"
 msgstr ""
 

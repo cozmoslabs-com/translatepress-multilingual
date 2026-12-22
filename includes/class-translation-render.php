@@ -90,7 +90,9 @@ class TRP_Translation_Render{
             if ( $TRP_LANGUAGE == $this->settings['default-language']  ){
                 // in the translation editor we need a different language then the default because we need string ID's.
                 // so we're forcing it to the first translation language because if it's the default, we're just returning the $output
-                if ( isset( $_REQUEST['trp-edit-translation'] ) && $_REQUEST['trp-edit-translation'] == 'preview' )  {
+                // Only for a preview opened by a user allowed to translate: anyone can add ?trp-edit-translation=preview to
+                // a URL, which had any default-language page add string ids and insert and machine translate its strings.
+                if ( trp_is_authorized_translation_editor_preview() )  {
                     if( count( $this->settings['translation-languages'] ) > 1 ){
                         foreach ($this->settings['translation-languages'] as $language) {
                             if ($language != $TRP_LANGUAGE) {
@@ -609,8 +611,9 @@ class TRP_Translation_Render{
             }
         }
 
-        /* don't do anything on xmlrpc.php  */
-        if( strpos( $this->url_converter->cur_page_url( false ), 'xmlrpc.php' ) !== false ){
+        /* don't do anything on xmlrpc.php. XMLRPC_REQUEST too: /xmlrp%63.php/%0Ax runs xmlrpc.php on Apache without
+           xmlrpc.php in the URL */
+        if( strpos( $this->url_converter->cur_page_url( false ), 'xmlrpc.php' ) !== false || ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) ){
             $trpremoved = $this->remove_trp_html_tags( $output );
             /* add back the excluded tags like script and style to the html */
             $trpremoved = $this->add_excluded_tags_after_translation( $trpremoved, $output_with_excluded_tags_removed['excluded_tags'] );
@@ -1681,7 +1684,8 @@ class TRP_Translation_Render{
 
     /**
      * Empty url attribute values ( href, src, action... ) that only get a script scheme once the trp markers
-     * inside them are removed. Values with no marker are left alone; wp_kses already had its say on them.
+     * or <translate-press> wrappers inside them are removed. Values with no marker are left alone; wp_kses already
+     * had its say on them.
      *
      * @param string $string
      * @return string
@@ -1702,7 +1706,11 @@ class TRP_Translation_Render{
         $pattern = '/(?<=[\s"\'\/])((?:' . implode( '|', $url_attributes ) . ')\s*=\s*)(?|(\\\\{0,2}")([^"<>]*+)"|(\\\\{0,2}\')([^\'<>]*+)\')/is';
 
         $result = preg_replace_callback( $pattern, function( $matches ){
-            if ( stripos( $matches[3], 'trp-' ) === false || !$this->has_unsafe_url_scheme( $this->strip_trp_markers( $matches[3] ) ) ) {
+            // both kinds are removed from JSON values, one after the other, so check what is left without either
+            $stripped = $this->strip_translate_press_wrappers( $this->strip_trp_markers( $matches[3] ) );
+
+            // nothing removed: the url only mentions us ( whatsapp://send?text=.../translate-press-review/ ) and stays
+            if ( $stripped === $matches[3] || !$this->has_unsafe_url_scheme( $stripped ) ) {
                 return $matches[0];
             }
             return $matches[1] . $matches[2] . $matches[2];
@@ -1851,9 +1859,56 @@ class TRP_Translation_Render{
             $value = $this->translate_page( $value );
             /*the translate-press tag can appear on a gettext string without html and should not be left in the json
             as we don't know how it will be inserted into the page by js */
-            $value = preg_replace( '/(<|&lt;)translate-press (.*?)(>|&gt;)/', '', $value );
-            $value = preg_replace( '/(<|&lt;)(\\\\)*\/translate-press(>|&gt;)/', '', $value );
+            $value = $this->remove_translate_press_wrappers( $value );
         }
+    }
+
+    /**
+     * Remove the <translate-press> wrappers that translate_page() puts around strings in the editor preview.
+     *
+     * Security ( CU-1amndjnwgzg ): the wrappers are removed from html that wp_kses already accepted, and a commenter
+     * can write the entity form ( &lt;translate-press ...&gt; ) inside an attribute. The removal must not change what
+     * the rest of the html means, so:
+     *  - it only runs in the preview, the only place where translate_page() writes the wrapper. On visitor requests
+     *    such a marker never comes from us and stays the inert text it is;
+     *  - a match cannot leave the attribute value or tag it started in ( see strip_translate_press_wrappers() ).
+     *    title="&lt;translate-press "><code>" onmouseover="..." used to lose everything up to the next >, which
+     *    turned the text of <code> into attributes of the link;
+     *  - url attributes are checked for a script scheme hidden behind a wrapper, the same as for the trp- markers:
+     *    href="&lt;translate-press ... /?&gt;javascript:..." is a relative url for wp_kses until the wrapper goes.
+     *
+     * @param string $string
+     * @return string
+     */
+    private function remove_translate_press_wrappers( $string ){
+        $preview_mode = isset( $_REQUEST['trp-edit-translation'] ) && $_REQUEST['trp-edit-translation'] == 'preview';
+        if ( !$preview_mode || !is_string( $string ) || strpos( $string, 'translate-press' ) === false ) {
+            return $string;
+        }
+
+        return $this->strip_translate_press_wrappers( $this->neutralize_marker_hidden_url_schemes( $string ) );
+    }
+
+    /**
+     * Remove every <translate-press> wrapper, in the two forms translate_page() can produce: the real tag, and the
+     * entity form when the html it translated was itself encoded in an attribute or a text.
+     *
+     * Opening and closing delimiters are always of the same form. The entity form is the one users can write, so it
+     * stops at raw quotes and angle brackets ( ours has &quot; ) and at the next &lt; / &gt;. All quantifiers are
+     * possessive, so the matching is linear and cannot hit the pcre limits.
+     *
+     * @param string $string
+     * @return string
+     */
+    private function strip_translate_press_wrappers( $string ){
+        $stripped = preg_replace( array(
+            '/<translate-press data-trp-translate-id=[^<>]*+>/',
+            '/<\\\\*+\/translate-press>/',
+            '/&lt;translate-press data-trp-translate-id=(?:[^"\'<>&]++|&(?!lt;|gt;))*+&gt;/',
+            '/&lt;\\\\*+\/translate-press&gt;/',
+        ), '', $string );
+
+        return is_string( $stripped ) ? $stripped : $string;
     }
 
 	/**
@@ -2598,16 +2653,39 @@ class TRP_Translation_Render{
            line - including security URLs like the password-reset link - as a regular
            dynamic string and persist it to the dictionary, from where it can be disclosed.
            Whitelisted conditional shortcodes must still be evaluated because WooCommerce
-           does not process them before wp_mail. See CU-869ehfvac and CU-869ekd2dw. */
+           does not process them before wp_mail. See CU-869ehfvac and CU-869ekd2dw.
+           $pagenow alone does not tell wp-login.php or xmlrpc.php: WordPress parses it from
+           PHP_SELF, and a line feed in the path info (/wp-login.php/%0Ax, run as wp-login.php
+           by Apache) makes it index.php. The login_init action, XMLRPC_REQUEST and the name of
+           the script in SCRIPT_NAME come from the script that runs; any one of them is enough.
+           Not core's is_login(): it looks for SCRIPT_NAME inside the filtered login URL, so a
+           login page at /index.php/login/ ("almost pretty" permalinks) makes it true on every
+           request that runs index.php, and no email sent from the front end was translated.
+           Once a password reset key was made in this request, emails are not translated either,
+           from any request: a front-end reset form sends the link from a translated page. The
+           key is made where retrieve_password_key (get_password_reset_key(), also used by
+           WooCommerce's set-password link) or pms_retrieve_password_key (Paid Member
+           Subscriptions' older pms_retrieve_activation_key()) fires. did_action() counts an
+           action before its callbacks run, so an email sent from one of them, or a plugin that
+           removed their callbacks, is covered too, and nothing reads the key. Order emails are
+           still translated. A skipped email still gets its gettext markers stripped, which
+           translate_page() otherwise does. */
         global $pagenow;
         if ( ! $this->url_converter ) {
             $trp                 = TRP_Translate_Press::get_trp_instance();
             $this->url_converter = $trp->get_component( 'url_converter' );
         }
+        $is_login_request = $pagenow === 'wp-login.php'
+            || did_action( 'login_init' )
+            || ( ! empty( $_SERVER['SCRIPT_NAME'] ) && strtolower( basename( $_SERVER['SCRIPT_NAME'] ) ) === 'wp-login.php' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- compared to a literal.
+        $is_xmlrpc_request = $pagenow === 'xmlrpc.php'
+            || ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST );
         $is_order_email = TRP_Woocommerce_Emails::is_sending_order_email();
         $skip_email_translation = ! $is_order_email && (
-            $pagenow === 'wp-login.php'
-            || $pagenow === 'xmlrpc.php'
+            did_action( 'retrieve_password_key' )
+            || did_action( 'pms_retrieve_password_key' )
+            || $is_login_request
+            || $is_xmlrpc_request
             || ( is_admin() && ! TRP_Gettext_Manager::is_ajax_on_frontend() )
             || $this->url_converter->is_admin_request()
         );
@@ -2646,6 +2724,8 @@ class TRP_Translation_Render{
 
             if ( ! $skip_email_translation ) {
                 $args['subject'] = $this->translate_page( $args['subject'] );
+            } else {
+                $args['subject'] = TRP_Gettext_Manager::strip_gettext_tags( $args['subject'] );
             }
         }
 
@@ -2654,6 +2734,8 @@ class TRP_Translation_Render{
 
             if ( ! $skip_email_translation ) {
                 $args['message'] = $this->translate_page( $args['message'] );
+            } else {
+                $args['message'] = TRP_Gettext_Manager::strip_gettext_tags( $args['message'] );
             }
         }
 

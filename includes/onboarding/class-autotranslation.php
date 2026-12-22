@@ -12,8 +12,11 @@ class TRP_Step_AutoTranslation implements TRP_Onboarding_Step_Interface {
 
     public function handle($data)
     {
-        if (!wp_verify_nonce($data['_wpnonce_trp_onboarding_autotranslation'], 'trp_onboarding_autotranslation')) {
+        // Checked before the license or the automatic translation setting are saved.
+        $nonce = isset($data['_wpnonce_trp_onboarding_autotranslation']) ? sanitize_text_field( wp_unslash( $data['_wpnonce_trp_onboarding_autotranslation'] ) ) : '';
+        if (!wp_verify_nonce($nonce, 'trp_onboarding_autotranslation')) {
             $this->errors->add('nonce_fail_languages', __('The link you followed has expired. Please reload the page and try again.', 'translatepress-multilingual'));
+            return;
         }
         // Handle license activation if provided
         $license = isset($data['trp_license']) ? sanitize_text_field($data['trp_license']) : '';

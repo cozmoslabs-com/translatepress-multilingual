@@ -300,10 +300,12 @@
                             editedTranslation: ''
                         }
 
-                        //populate existing translations
-                        if( deprecatedString ) {
+                        //populate existing translations, with their status: saving the block unchanged sends it as it is,
+                        //and a translation sent with status 0 is stored as not translated (then machine translated over)
+                        if( deprecatedString !== null ) {
                             dummyTranslations.translated        = self.dictionary[deprecatedString].translationsArray[languageCode].translated
                             dummyTranslations.editedTranslation = self.dictionary[deprecatedString].translationsArray[languageCode].translated
+                            dummyTranslations.status            = self.dictionary[deprecatedString].translationsArray[languageCode].status
                         }
 
                         dummyString.translationsArray[languageCode] = dummyTranslations
