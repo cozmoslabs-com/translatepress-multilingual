@@ -84,7 +84,7 @@ class TRP_Translate_Press{
         define( 'TRP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
         define( 'TRP_PLUGIN_BASE', plugin_basename( __DIR__ . '/index.php' ) );
         define( 'TRP_PLUGIN_SLUG', 'translatepress-multilingual' );
-        define( 'TRP_PLUGIN_VERSION', '3.4.4' );
+        define( 'TRP_PLUGIN_VERSION', '3.4.5' );
 
 	    wp_cache_add_non_persistent_groups(array('trp'));
 
@@ -536,6 +536,7 @@ class TRP_Translate_Press{
         $this->loader->add_action( 'init', $this->gettext_manager, 'initialize_gettext_processing' );
         $this->loader->add_action( 'trp_call_gettext_filters', $this->gettext_manager, 'verify_locale_of_loaded_textdomain' );
         $this->loader->add_action( 'shutdown', $this->gettext_manager, 'machine_translate_gettext', 100 );
+        $this->loader->add_action( 'change_locale', $this->gettext_manager, 'rebuild_wp_locale_without_gettext_tags', 0 );
 
 
         /* we need to treat the date_i18n function differently so we remove the gettext wraps */

@@ -47,6 +47,9 @@ namespace TranslatePress;
  * uses tab-indented, newline-separated unquoted attributes — gets merged into one corrupted attribute when
  * re-serialized for secondary languages. Issue #CU-869de6159.
  *
+ * In function makeup(), a value that is not valid without quotes (empty, containing whitespace or '>', starting with a quote) is always
+ * printed in double quotes, also when $TRP_HDOM_QUOTE_DEFAULT is not set (default language pages). Issue #CU-1amndjnxd0k.
+ *
  */
 
 define('TRP_HDOM_TYPE_ELEMENT', 1);
@@ -485,8 +488,43 @@ class simple_html_dom_node
                      * We changed the default $quote from '' to ' " ' to avoid JS security issue. There is a filter applied on this global, $TRP_HDOM_QUOTE_DEFAULT,
                      * so it can be changed in case there is a problem for some clients.
 */
-					default: { global $TRP_HDOM_QUOTE_DEFAULT; $quote = $TRP_HDOM_QUOTE_DEFAULT; };
+					default: {
+						global $TRP_HDOM_QUOTE_DEFAULT;
+						$quote = $TRP_HDOM_QUOTE_DEFAULT;
+
+						/*
+						 * TranslatePress modifications
+						 * Without a default quote ( only translate_page() sets it ) the value is printed unquoted, as it was in the source.
+						 * A value changed after parsing may not be valid unquoted: <a href title="x onfocus=..."> with href set to ''
+						 * became <a href= title="x onfocus=...">, where browsers read the title as attributes of the link.
+						 * Issue #CU-1amndjnxd0k.
+						 */
+						if ( empty( $quote ) && preg_match( '/^$|^["\']|[ \t\n\r\f>]/D', (string) $val ) ) {
+							$quote = '"';
+						}
+
+						/*
+						 * The source had no quotes, so the value can contain the quote added here: <a href=x"onfocus=...> is a single value,
+						 * but printed as href="x"onfocus=..." it adds an onfocus attribute.
+						 */
+						if ( $quote === '"' ) {
+							$val = str_replace( '"', '&quot;', $val );
+						} elseif ( $quote === '\'' ) {
+							$val = str_replace( '\'', '&#039;', $val );
+						}
+					};
   				}
+
+				/*
+				 * TranslatePress security modification (CU-1amndjnxcrm)
+				 * The quote the value is wrapped in cannot appear in it as it is, it would end the value and
+				 * the rest of it would become attributes. Everything else is written back unchanged.
+				 */
+				if ($quote === '"') {
+					$val = str_replace('"', '&quot;', $val);
+				} elseif ($quote === '\'') {
+					$val = str_replace('\'', '&#039;', $val);
+				}
 
 				$ret .= $key
 				. $this->_[TRP_HDOM_INFO_SPACE][$i][1]
@@ -1527,10 +1565,18 @@ class simple_html_dom
 		// prepare
 		$this->prepare($str, $lowercase, $defaultBRText, $defaultSpanText);
 
+		/*
+		 * TranslatePress security modification (CU-1amndjnxcrm)
+		 * Attributes of an opening tag, up to its closing '>'. A '>' inside a quoted value does not end the tag, as in
+		 * parse_attr() and in browsers. With the former [^>]* the noise started inside the value and hid its closing
+		 * quote, so the text of the next attribute on the page was parsed as attributes (stored XSS).
+		 */
+		$attributes = '(?:=\s*+(?:"[^"]*+"|\'[^\']*+\'|[^\s>]++)?|[^>=]++)*+';
+
 		// Per sourceforge http://sourceforge.net/tracker/?func=detail&aid=2949097&group_id=218559&atid=1044037
 		// Script tags removal now preceeds style tag removal.
 		// strip out <script> tags
-		$this->remove_noise("'<\s*script[^>]*[^/]>(.*?)<\s*/\s*script\s*>'is");
+		$this->remove_noise("~<\s*script(?=[\s/])" . $attributes . "(?<!/)>(.*?)<\s*/\s*script\s*>~is");
 		$this->remove_noise("'<\s*script\s*>(.*?)<\s*/\s*script\s*>'is");
 
 		// strip out the \r \n's if we are told to.
@@ -1556,10 +1602,10 @@ class simple_html_dom
 		// strip out comments
 		$this->remove_noise("'<!--(.*?)-->'is");
 		// strip out <style> tags
-		$this->remove_noise("'<\s*style[^>]*[^/]>(.*?)<\s*/\s*style\s*>'is");
+		$this->remove_noise("~<\s*style(?=[\s/])" . $attributes . "(?<!/)>(.*?)<\s*/\s*style\s*>~is");
 		$this->remove_noise("'<\s*style\s*>(.*?)<\s*/\s*style\s*>'is");
 		// strip out preformatted tags
-		$this->remove_noise("'<\s*(?:code)[^>]*>(.*?)<\s*/\s*(?:code)\s*>'is");
+		$this->remove_noise("~<\s*code" . $attributes . ">(.*?)<\s*/\s*code\s*>~is");
 		// strip out server side scripts
 		$this->remove_noise("'(<\?)(.*?)(\?>)'s", true);
 

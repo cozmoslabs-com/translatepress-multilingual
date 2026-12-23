@@ -2923,58 +2923,98 @@ if ( class_exists( 'WooCommerce' ) ){
     add_action('plugins_loaded', 'trp_check_if_woo_language_po_file_exists');
 }
 
+/**
+ * Download the WooCommerce language pack of the default language when its .po file is missing
+ *
+ * Runs only in admin and cron, so visitors never wait for wordpress.org.
+ */
 function trp_check_if_woo_language_po_file_exists() {
+    if ( ! wp_doing_cron() && ( ! is_admin() || wp_doing_ajax() ) ) {
+        return;
+    }
 
-    $trp                 = TRP_Translate_Press::get_trp_instance();
-    $trp_settings        = $trp->get_component( 'settings' );
-    $settings            = $trp_settings->get_settings();
+    $trp              = TRP_Translate_Press::get_trp_instance();
+    $trp_settings     = $trp->get_component( 'settings' );
+    $settings         = $trp_settings->get_settings();
+    $default_language = $settings['default-language'];
 
-    if ( $settings['default-language'] != 'en_US' && !file_exists(WP_LANG_DIR . "/plugins/woocommerce-{$settings['default-language']}.po")){
-        trp_download_woo_po_file_for_default_language( $settings['default-language'] );
+    if ( $default_language === 'en_US' || file_exists( WP_LANG_DIR . "/plugins/woocommerce-{$default_language}.po" ) ) {
+        return;
+    }
+
+    // Set before trying, so a language without a pack or a failed download is retried once a day, not on every request.
+    // It is a site transient because a multisite network shares the languages folder.
+    $transient = 'trp_woo_po_download_tried_' . $default_language;
+    if ( get_site_transient( $transient ) ) {
+        return;
+    }
+    set_site_transient( $transient, 'yes', DAY_IN_SECONDS );
+
+    if ( trp_download_woo_po_file_for_default_language( $default_language ) ) {
+        delete_site_transient( $transient );
     }
 }
 
+/**
+ * Download the WooCommerce language pack and extract its .po file into the languages folder
+ *
+ * @param string $default_language
+ * @return bool Whether the .po file was saved
+ */
 function trp_download_woo_po_file_for_default_language( $default_language ){
+    $save_to = WP_LANG_DIR . '/plugins';
 
-    $path_for_po_file_in_the_requested_language = trp_get_translation_woo_po_files_url( $default_language );
-
-    if ( $path_for_po_file_in_the_requested_language ) {
-        $language_pack_url = $path_for_po_file_in_the_requested_language;
-
-        $save_to = WP_LANG_DIR . "/plugins";
-        file_put_contents( "woocommerce-{$default_language}.zip", file_get_contents( $path_for_po_file_in_the_requested_language) );
-
-        $zip = new ZipArchive;
-        $res = $zip->open( "woocommerce-{$default_language}.zip");
-
-        if ( $res === TRUE ) {
-            $zip->extractTo( $save_to, array( "woocommerce-{$default_language}.po" ) );
-            $zip->close();
-
-            return true;
-        }
+    // don't download what can't be extracted or saved
+    if ( ! class_exists( 'ZipArchive' ) || ! wp_mkdir_p( $save_to ) || ! wp_is_writable( $save_to ) ) {
+        return false;
     }
-    return false;
 
+    $language_pack_url = trp_get_translation_woo_po_files_url( $default_language );
+    if ( ! $language_pack_url ) {
+        return false;
+    }
+
+    if ( ! function_exists( 'download_url' ) ) {
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+    }
+
+    $temp_file = download_url( $language_pack_url, 15 );
+    if ( is_wp_error( $temp_file ) ) {
+        return false;
+    }
+
+    $extracted = false;
+    $zip       = new ZipArchive();
+    if ( $zip->open( $temp_file ) === true ) {
+        $extracted = $zip->extractTo( $save_to, "woocommerce-{$default_language}.po" );
+        $zip->close();
+    }
+    wp_delete_file( $temp_file );
+
+    return $extracted;
 }
 
+/**
+ * Return the URL of the WooCommerce language pack from wordpress.org
+ *
+ * @param string $default_language
+ * @return string|false False when there is no pack for this language or wordpress.org can't be reached
+ */
 function trp_get_translation_woo_po_files_url( $default_language ) {
-    $translations_api_url = "https://api.wordpress.org/translations/plugins/1.0/?slug=woocommerce";
-    $response = wp_remote_get($translations_api_url, array('timeout' => 300));
+    $response = wp_remote_get( 'https://api.wordpress.org/translations/plugins/1.0/?slug=woocommerce', array( 'timeout' => 5 ) );
 
-    if (is_wp_error($response)) {
+    if ( is_wp_error( $response ) ) {
         return false;
     }
 
-    $body = wp_remote_retrieve_body($response);
-    $data = json_decode($body, true);
+    $data = json_decode( wp_remote_retrieve_body( $response ), true );
 
-    if (empty($data['translations'])) {
+    if ( empty( $data['translations'] ) || ! is_array( $data['translations'] ) ) {
         return false;
     }
 
-    foreach ($data['translations'] as $translation) {
-        if ($translation['language'] === $default_language) {
+    foreach ( $data['translations'] as $translation ) {
+        if ( isset( $translation['language'], $translation['package'] ) && $translation['language'] === $default_language ) {
             return $translation['package'];
         }
     }

@@ -5,7 +5,7 @@ Tags: translate, translation, multilingual, automatic translation, ai translatio
 Requires at least: 3.1.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.4.4
+Stable tag: 3.4.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -171,6 +171,14 @@ Please report security bugs found in the source code of the TranslatePress plugi
 
 
 == Changelog ==
+= 3.4.5 =
+* Fixed stored XSS vulnerability related to gettext marker removal in URL attributes. Thanks to Gufir
+* Fixed contributor stored XSS in code tag attribute. Thanks to churchill11 and the Wordfence team
+* Fixed XSS via comment content. Thanks to Patchstack
+* Fixed incorrect language of months and weekdays in specific emails from WooCommerce and Jetpack Forms
+* Fixed a request to api.wordpress.org on every page load when WooCommerce has no language pack for the default language
+* Allow developers to change the language of a specific WooCommerce email through the trp_woo_email_language filter
+
 = 3.4.4 =
 * Fixed security issue regarding sensitive information exposure. Thanks to Emiliano Carrizo, Qualitye and the Wordfence team
 * Fixed stored XSS when translatepress wrappers are removed from JSON. Thanks to Patchstack

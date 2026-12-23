@@ -19,6 +19,10 @@ class TRP_Translation_Render{
     /* @var TRP_Translation_Manager */
 	protected $translation_manager;
     protected $common_html_tags;
+    /* @var string Unfinished html tag from the previous chunk of the default language output buffer */
+    private $default_language_held_output = '';
+    /* Longest unfinished html tag kept for the next chunk, in bytes */
+    const MAX_HELD_OUTPUT = 1048576;
 
     /**
      * TRP_Translation_Render constructor.
@@ -51,7 +55,7 @@ class TRP_Translation_Render{
                 // on default language when we are not in editor we just need to clear any trp tags that could still be present and handle links for special situation
                 $chunk_size = ($this->handle_custom_links_for_default_language() ) ? 0 : 4096;
                 $chunk_size = apply_filters("trp_output_buffer_chunk_size", $chunk_size);
-                ob_start(array( $this, 'render_default_language' ), $chunk_size);
+                ob_start(array( $this, 'render_default_language_chunk' ), $chunk_size);
                 $trp_output_buffer_started = true;
             } else {
                 ob_start(array($this, 'translate_page'));//everywhere else translate the page
@@ -1431,9 +1435,7 @@ class TRP_Translation_Render{
      */
     private function strip_link_processed_marker( $value ){
         $stripped = str_replace( '#TRPLINKPROCESSED', '', $value );
-        if ( $stripped !== $value
-            && $this->has_unsafe_url_scheme( $stripped )
-            && ! $this->has_unsafe_url_scheme( $value ) ) {
+        if ( self::is_unsafe_scheme_exposed( $value, $stripped ) ) {
             return '';
         }
         return $stripped;
@@ -1691,6 +1693,28 @@ class TRP_Translation_Render{
      * @return string
      */
     private function neutralize_marker_hidden_url_schemes( $string ){
+        $result = preg_replace_callback( $this->get_url_attributes_pattern(), function( $matches ){
+            // both kinds are removed from JSON values, one after the other, so check what is left without either
+            $stripped = $this->strip_translate_press_wrappers( $this->strip_trp_markers( $matches[3] ) );
+
+            // nothing removed: the url only mentions us ( whatsapp://send?text=.../translate-press-review/ ) and stays
+            if ( $stripped === $matches[3] || !self::has_unsafe_url_scheme( $stripped ) ) {
+                return $matches[0];
+            }
+            return $matches[1] . $matches[2] . $matches[2];
+        }, $string );
+
+        // preg failure ( e.g. backtrack limit ) - keep the original string rather than blanking the page. The
+        // bounded pattern above makes this unreachable for the comment-smuggling vector, so it stays a last resort.
+        return ( $result === null ) ? $string : $result;
+    }
+
+    /**
+     * Pattern for a url attribute with its quoted value: $1 = name and =, $2 = opening quote, $3 = value.
+     *
+     * @return string
+     */
+    private function get_url_attributes_pattern(){
         $url_attributes = array_map( function( $attr ){ return preg_quote( $attr, '/' ); }, $this->get_url_attributes() );
 
         // Capture the value with a possessive, delimiter-bounded class instead of a lazy .*? ( CU-1amndjnkyuu ).
@@ -1703,22 +1727,7 @@ class TRP_Translation_Render{
         // single tag ( at most one comment ), so the match stays linear and the backtrack limit is never reached.
         // A branch reset group ( ?| ) keeps $matches[2]/$matches[3] = opening-delimiter/value for both quote types,
         // and the quote can be json-escaped ( href=\"...\" ) when the html is inside a json response.
-        $pattern = '/(?<=[\s"\'\/])((?:' . implode( '|', $url_attributes ) . ')\s*=\s*)(?|(\\\\{0,2}")([^"<>]*+)"|(\\\\{0,2}\')([^\'<>]*+)\')/is';
-
-        $result = preg_replace_callback( $pattern, function( $matches ){
-            // both kinds are removed from JSON values, one after the other, so check what is left without either
-            $stripped = $this->strip_translate_press_wrappers( $this->strip_trp_markers( $matches[3] ) );
-
-            // nothing removed: the url only mentions us ( whatsapp://send?text=.../translate-press-review/ ) and stays
-            if ( $stripped === $matches[3] || !$this->has_unsafe_url_scheme( $stripped ) ) {
-                return $matches[0];
-            }
-            return $matches[1] . $matches[2] . $matches[2];
-        }, $string );
-
-        // preg failure ( e.g. backtrack limit ) - keep the original string rather than blanking the page. The
-        // bounded pattern above makes this unreachable for the comment-smuggling vector, so it stays a last resort.
-        return ( $result === null ) ? $string : $result;
+        return '/(?<=[\s"\'\/])((?:' . implode( '|', $url_attributes ) . ')\s*=\s*)(?|(\\\\{0,2}")([^"<>]*+)"|(\\\\{0,2}\')([^\'<>]*+)\')/is';
     }
 
     /**
@@ -1752,7 +1761,7 @@ class TRP_Translation_Render{
      * @param string $value
      * @return bool
      */
-    private function has_unsafe_url_scheme( $value ){
+    private static function has_unsafe_url_scheme( $value ){
         $decoded = (string) $value;
         for ( $i = 0; $i < 5; $i++ ) {
             $previous = $decoded;
@@ -1771,6 +1780,47 @@ class TRP_Translation_Render{
         }
 
         return !in_array( strtolower( $matches[1] ), wp_allowed_protocols(), true );
+    }
+
+    /**
+     * Whether removing our markers from a url gave it a script scheme it did not have before.
+     *
+     * A url which already had such a scheme ( href="javascript:void(0)" placed by the site ) does not count.
+     *
+     * @param string $value     Url with the markers.
+     * @param string $stripped  The same url without them.
+     * @return bool
+     */
+    public static function is_unsafe_scheme_exposed( $value, $stripped ){
+        return $stripped !== $value && self::has_unsafe_url_scheme( $stripped ) && !self::has_unsafe_url_scheme( $value );
+    }
+
+    /**
+     * strip_gettext_tags() for html: url attributes which get a script scheme once the markers are removed are emptied.
+     *
+     * Security ( CU-1amndjnxb70 ): the urls in the page were validated with the markers inside, see
+     * neutralize_marker_hidden_url_schemes() for the same check on translated pages.
+     *
+     * @param string $html
+     * @return string
+     */
+    private function strip_gettext_tags_from_html( $html ){
+        // same condition as in strip_gettext_tags(), without it nothing is removed
+        if ( is_string( $html ) && strpos( $html, 'data-trpgettextoriginal=' ) !== false ) {
+            $result = preg_replace_callback( $this->get_url_attributes_pattern(), function( $matches ){
+                // the value can have only a part of a marker, so strip_gettext_tags() is not enough here
+                if ( stripos( $matches[3], '#!trp' ) !== false
+                    && self::is_unsafe_scheme_exposed( $matches[3], TRP_Gettext_Manager::remove_gettext_markers( $matches[3] ) ) ) {
+                    return $matches[1] . $matches[2] . $matches[2];
+                }
+                return $matches[0];
+            }, $html );
+
+            // null when PCRE gives up: keep the page
+            $html = is_string( $result ) ? $result : $html;
+        }
+
+        return TRP_Gettext_Manager::strip_gettext_tags( $html );
     }
 
     /**
@@ -1934,6 +1984,44 @@ class TRP_Translation_Render{
     }
 
     /**
+     * Output buffer callback for the default language, called for every chunk of about 4 KB.
+     *
+     * Security ( CU-1amndjnxb70 ): a chunk can end anywhere between two echo calls, also inside a tag. The url
+     * attributes can only be checked when they are complete, so a tag left open at the end of a chunk is kept and
+     * processed together with the next one. Nothing is lost if it is not really a tag ( a < in a script or a
+     * file ): it is output with the next chunk, or when the buffer ends.
+     *
+     * @param string $output
+     * @param int $phase        PHP_OUTPUT_HANDLER_* flags
+     * @return string
+     */
+    public function render_default_language_chunk( $output, $phase ){
+        if ( $phase & PHP_OUTPUT_HANDLER_CLEAN ) {
+            // PHP discards this chunk. What we kept is from an earlier one, so it still goes out with the next.
+            if ( $phase & PHP_OUTPUT_HANDLER_FINAL ) {
+                $this->default_language_held_output = '';
+            }
+            return '';
+        }
+
+        $output = $this->default_language_held_output . $output;
+        $this->default_language_held_output = '';
+
+        if ( !( $phase & PHP_OUTPUT_HANDLER_FINAL ) ) {
+            $tag_start = strrpos( $output, '<' );
+            if ( $tag_start !== false && strpos( $output, '>', $tag_start ) === false && strlen( $output ) - $tag_start <= self::MAX_HELD_OUTPUT ) {
+                $this->default_language_held_output = (string) substr( $output, $tag_start );
+                $output = (string) substr( $output, 0, $tag_start );
+            }
+            if ( $output === '' ) {
+                return '';
+            }
+        }
+
+        return $this->render_default_language( $output );
+    }
+
+    /**
      * Function that should be called only on the default language and when we are not in the editor mode and it is designed as a fallback to clear
      * any trp gettext tags that we added and for some reason show up  although they should not
      * @param $output
@@ -1979,7 +2067,7 @@ class TRP_Translation_Render{
             }
         }
 
-        return TRP_Translation_Manager::strip_gettext_tags($output);
+        return $this->strip_gettext_tags_from_html( $output );
     }
 
     /**
@@ -2859,12 +2947,42 @@ class TRP_Translation_Render{
 
     /**
      * Function that reverses CDATA string replacement from the content because it breaks the renderer
+     *
+     * the_content() escapes the end of every CDATA section, ']]>' to ']]&gt;'. Only the end of a section that was
+     * really opened is restored: anywhere else (an attribute value, a text) ']]&gt;' is content sanitized by
+     * WordPress, and a '>' decoded there can change where the parser thinks a tag ends (stored XSS, CU-1amndjnxcrm).
+     *
      * @param $output
      * @return mixed
      */
     public function handle_cdata( $output ){
-        $output = str_replace( ']]&gt;', ']]>', $output );
-        return $output;
+        if ( !is_string( $output ) || strpos( $output, ']]&gt;' ) === false ) {
+            return $output;
+        }
+
+        $result = '';
+        $offset = 0;
+
+        while ( ( $start = strpos( $output, '<![CDATA[', $offset ) ) !== false ) {
+            $escaped_end = strpos( $output, ']]&gt;', $start );
+            if ( $escaped_end === false ) {
+                break;
+            }
+
+            $end = strpos( $output, ']]>', $start );
+            if ( $end !== false && $end < $escaped_end ) {
+                // this section is already closed, the escaped sequence after it is not its end
+                $next    = $end + strlen( ']]>' );
+                $result .= substr( $output, $offset, $next - $offset );
+            } else {
+                $next    = $escaped_end + strlen( ']]&gt;' );
+                $result .= substr( $output, $offset, $escaped_end - $offset ) . ']]>';
+            }
+
+            $offset = $next;
+        }
+
+        return $result . substr( $output, $offset );
     }
 
     /**

@@ -138,14 +138,22 @@ class TRP_Languages{
             return $editor_interface_locale;
         }
 
-        global $TRP_LANGUAGE;
+        global $TRP_LANGUAGE, $TRP_SWITCHING_FROM_LANGUAGE;
 
-        // determine_locale() runs before 'init' (load_default_textdomain), so resolve the
-        // referer language now via is_ajax_on_frontend(), which does not depend on 'init'.
-        if ( empty( $TRP_LANGUAGE ) && ( ( defined( 'DOING_AJAX' ) && DOING_AJAX ) || ( defined( 'WC_DOING_AJAX' ) && WC_DOING_AJAX ) ) ) {
+        // trp_switch_language() asks switch_to_locale() to compare with the language it switches from
+        if ( isset( $TRP_SWITCHING_FROM_LANGUAGE ) ) {
+            return $TRP_SWITCHING_FROM_LANGUAGE !== '' ? $TRP_SWITCHING_FROM_LANGUAGE : $locale;
+        }
+
+        // On admin-ajax $TRP_LANGUAGE starts as the default language; resolve the referer language before load_default_textdomain().
+        // Until init, resolve again when something (e.g. Language Switcher V2 at plugins_loaded 3) set the language back.
+        // Not inside trp_switch_language(), which sets another language on purpose.
+        static $ajax_resolved_language = false;
+        if ( $ajax_resolved_language !== $TRP_LANGUAGE && ! did_action( 'init' ) && ! has_filter( 'trp_before_translate_content', 'trp_reset_language' ) && ( ( defined( 'DOING_AJAX' ) && DOING_AJAX ) || ( defined( 'WC_DOING_AJAX' ) && WC_DOING_AJAX ) ) ) {
             $in_progress = true;
             TRP_Gettext_Manager::is_ajax_on_frontend();
-            $in_progress = false;
+            $in_progress            = false;
+            $ajax_resolved_language = $TRP_LANGUAGE;
         }
 
         if ( ! empty( $TRP_LANGUAGE ) ) {

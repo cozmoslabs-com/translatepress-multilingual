@@ -39,6 +39,15 @@ class TRP_Gettext_Manager {
 
 
 	/**
+	 * On the 'change_locale' action.
+	 */
+	public function rebuild_wp_locale_without_gettext_tags() {
+		if ( $this->process_gettext ) {
+			$this->process_gettext->rebuild_wp_locale_without_gettext_tags();
+		}
+	}
+
+	/**
 	 * Create a global with the gettext strings that exist in the database
 	 */
 	public function create_gettext_translated_global() {
@@ -773,6 +782,10 @@ class TRP_Gettext_Manager {
 	 *
 	 * Esc_url() replaces spaces with %20. This is why it is not automatically stripped like the rest of the urls.
 	 *
+	 * Security ( CU-1amndjnxb70 ): this runs after esc_url() checked the protocol, so the url without the tags has
+	 * to be checked again. javascript&#5{tag}8;alert(1)//?: has no protocol for esc_url_raw(), but it turns into
+	 * javascript&#58;alert(1)//?: here. As for any other bad protocol, the result is an empty url.
+	 *
 	 * @param $good_protocol_url
 	 * @param $original_url
 	 * @param $_context
@@ -784,8 +797,13 @@ class TRP_Gettext_Manager {
 	public function trp_strip_gettext_tags_from_esc_url( $good_protocol_url, $original_url, $_context ) {
 		if ( strpos( $good_protocol_url, '%20data-trpgettextoriginal=' ) !== false ) {
 			// first replace %20 with space  so that gettext tags can be stripped.
-			$good_protocol_url = str_replace( '%20data-trpgettextoriginal=', ' data-trpgettextoriginal=', $good_protocol_url );
-			$good_protocol_url = TRP_Gettext_Manager::strip_gettext_tags( $good_protocol_url );
+			$stripped_url = str_replace( '%20data-trpgettextoriginal=', ' data-trpgettextoriginal=', $good_protocol_url );
+			$stripped_url = TRP_Gettext_Manager::strip_gettext_tags( $stripped_url );
+
+			if ( TRP_Translation_Render::is_unsafe_scheme_exposed( $good_protocol_url, $stripped_url ) ) {
+				return '';
+			}
+			$good_protocol_url = $stripped_url;
 		}
 
 		return $good_protocol_url;
@@ -829,18 +847,33 @@ class TRP_Gettext_Manager {
 	 */
 	static function strip_gettext_tags( $string ) {
 		if ( is_string( $string ) && strpos( $string, 'data-trpgettextoriginal=' ) !== false ) {
-			// \d* (not \d+) so the empty-id case (#!trpst#trp-gettext data-trpgettextoriginal=#!trpen#)
-			// emitted when $db_id is empty in process_gettext_strings is also stripped — otherwise the
-			// "data-trpgettextoriginal=" substring leaks into the cleaned output and gets persisted.
-			// final 'i' is for case insensitive. same for the 'i' in  str_ireplace
-			$string = preg_replace( '/ data-trpgettextoriginal=\d*#!trpen#/i', '', $string );
-			$string = preg_replace( '/data-trpgettextoriginal=\d*#!trpen#/i', '', $string );//sometimes it can be without space
-			$string = str_ireplace( '#!trpst#trp-gettext', '', $string );
-			$string = str_ireplace( '#!trpst#/trp-gettext', '', $string );
-			$string = str_ireplace( '#!trpst#\/trp-gettext', '', $string );
-			$string = str_ireplace( '#!trpen#', '', $string );
+			$string = self::remove_gettext_markers( $string );
 		}
 
+		return $string;
+	}
+
+	/**
+	 * Remove the gettext markers, whole or partial, wherever they are in the string.
+	 *
+	 * Unlike strip_gettext_tags(), it does not need a data-trpgettextoriginal in the string. Use it to find out what
+	 * a part of a larger string becomes when strip_gettext_tags() runs on all of it.
+	 *
+	 * @param string $string
+	 *
+	 * @return string
+	 */
+	static function remove_gettext_markers( $string ) {
+		// \d* (not \d+) so the empty-id case (#!trpst#trp-gettext data-trpgettextoriginal=#!trpen#)
+		// emitted when $db_id is empty in process_gettext_strings is also stripped — otherwise the
+		// "data-trpgettextoriginal=" substring leaks into the cleaned output and gets persisted.
+		// final 'i' is for case insensitive. same for the 'i' in  str_ireplace
+		$string = preg_replace( '/ data-trpgettextoriginal=\d*#!trpen#/i', '', $string );
+		$string = preg_replace( '/data-trpgettextoriginal=\d*#!trpen#/i', '', $string );//sometimes it can be without space
+		$string = str_ireplace( '#!trpst#trp-gettext', '', $string );
+		$string = str_ireplace( '#!trpst#/trp-gettext', '', $string );
+		$string = str_ireplace( '#!trpst#\/trp-gettext', '', $string );
+		$string = str_ireplace( '#!trpen#', '', $string );
 
 		return $string;
 	}

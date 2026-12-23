@@ -12,6 +12,7 @@ class TRP_Woocommerce_Emails{
         'TRP_LANGUAGE',
         'TRP_LANGUAGE_COPY',
         'TRP_LANGUAGE_ORIGINAL',
+        'TRP_LANGUAGE_SWITCHES',
         'trp_translated_gettext_texts',
         'trp_translated_gettext_texts_language',
         'trp_wpdb_prefix',
@@ -59,6 +60,7 @@ class TRP_Woocommerce_Emails{
             // Hijack execution to translate emails in user language accordingly
             add_filter( 'woocommerce_allow_switching_email_locale', array( $this, 'trp_woo_setup_locale' ), 10, 2 );
             add_filter( 'woocommerce_allow_restoring_email_locale', array( $this, 'trp_woo_restore_locale' ), 10, 2 );
+            add_filter( 'woocommerce_new_order_email_allows_resend', array( $this, 'restore_locale_of_unsent_new_order_email' ), PHP_INT_MAX );
             add_filter( 'woocommerce_mail_callback', [ $this, 'wrap_mail_callback' ], 99999, 2 );
         }
     }
@@ -230,7 +232,17 @@ class TRP_Woocommerce_Emails{
             $language = $this->get_admin_email_language( $recipients, $default_language );
         }
 
-        $language = apply_filters( 'trp_woo_email_language', $language, $is_customer_email, $recipients, $user_id );
+        /**
+         * Filter the language of a WooCommerce email.
+         *
+         * @param string         $language          TranslatePress language code. Any other value falls back to the default language.
+         * @param bool           $is_customer_email False for admin emails.
+         * @param array          $recipients        Recipient addresses.
+         * @param int            $user_id           Customer user id, 0 for guests and admin emails.
+         * @param WC_Email       $wc_email          Email being sent, e.g. $wc_email->id === 'new_order'.
+         * @param WC_Order|false $order             Related order, false when not known.
+         */
+        $language = apply_filters( 'trp_woo_email_language', $language, $is_customer_email, $recipients, $user_id, $wc_email, $order );
 
         if ( empty( $language ) )
             $language = $TRP_LANGUAGE;
@@ -415,6 +427,21 @@ class TRP_Woocommerce_Emails{
 
         return false;
 
+    }
+
+    /**
+     * WC_Email_New_Order::trigger() returns without restore_locale() when the email was already sent and can't be resent.
+     *
+     * @param bool $allows_resend
+     * @return bool
+     */
+    public function restore_locale_of_unsent_new_order_email( $allows_resend ) {
+        $context = end( self::$email_contexts );
+        if ( ! $allows_resend && $context && $context['email'] instanceof WC_Email_New_Order ) {
+            $this->trp_woo_restore_locale( false, $context['email'] );
+        }
+
+        return $allows_resend;
     }
 
     /**

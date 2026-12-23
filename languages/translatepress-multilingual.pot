@@ -2,14 +2,14 @@
 # This file is distributed under the GPL2.
 msgid ""
 msgstr ""
-"Project-Id-Version: TranslatePress Multilingual 3.4.3\n"
+"Project-Id-Version: TranslatePress Multilingual 3.4.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/translatepress\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T18:17:35+02:00\n"
+"POT-Creation-Date: 2026-12-23T15:49:17+02:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: translatepress-multilingual\n"
@@ -2561,67 +2561,67 @@ msgstr ""
 msgid "Upgrade to Pro"
 msgstr ""
 
-#: includes/class-translation-render.php:169
+#: includes/class-translation-render.php:173
 msgid "Description"
 msgstr ""
 
-#: includes/class-translation-render.php:175
+#: includes/class-translation-render.php:179
 msgid "Article Section"
 msgstr ""
 
-#: includes/class-translation-render.php:181
+#: includes/class-translation-render.php:185
 msgid "Article Tag"
 msgstr ""
 
-#: includes/class-translation-render.php:187
+#: includes/class-translation-render.php:191
 msgid "OG Title"
 msgstr ""
 
-#: includes/class-translation-render.php:193
+#: includes/class-translation-render.php:197
 msgid "OG Site Name"
 msgstr ""
 
-#: includes/class-translation-render.php:199
+#: includes/class-translation-render.php:203
 msgid "OG Description"
 msgstr ""
 
-#: includes/class-translation-render.php:205
+#: includes/class-translation-render.php:209
 msgid "OG Image Alt"
 msgstr ""
 
-#: includes/class-translation-render.php:211
+#: includes/class-translation-render.php:215
 msgid "Twitter Title"
 msgstr ""
 
-#: includes/class-translation-render.php:217
+#: includes/class-translation-render.php:221
 msgid "Twitter Description"
 msgstr ""
 
-#: includes/class-translation-render.php:223
+#: includes/class-translation-render.php:227
 msgid "Twitter Image Alt"
 msgstr ""
 
-#: includes/class-translation-render.php:227
+#: includes/class-translation-render.php:231
 msgid "Page Title"
 msgstr ""
 
-#: includes/class-translation-render.php:233
+#: includes/class-translation-render.php:237
 msgid "Dublin Core Title"
 msgstr ""
 
-#: includes/class-translation-render.php:239
+#: includes/class-translation-render.php:243
 msgid "Dublin Core Description"
 msgstr ""
 
-#: includes/class-translation-render.php:245
+#: includes/class-translation-render.php:249
 msgid "OG Image"
 msgstr ""
 
-#: includes/class-translation-render.php:251
+#: includes/class-translation-render.php:255
 msgid "OG Image Secure URL"
 msgstr ""
 
-#: includes/class-translation-render.php:257
+#: includes/class-translation-render.php:261
 msgid "Twitter Image"
 msgstr ""
 

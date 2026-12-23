@@ -29,6 +29,7 @@ class TRP_Process_Gettext {
     protected $catalog_entry_index = array();
     protected $locale_cache = array();
     protected $is_admin_request;
+    protected $building_wp_locale = false;
 
     /**
      * TRP_Gettext_Manager constructor.
@@ -361,12 +362,30 @@ class TRP_Process_Gettext {
     }
 
     /**
+     * switch_to_locale() and restore_previous_locale() build $wp_locale with the gettext filters on. Its month names, number
+     * format and text direction are used as values, not printed, so build it again without trp-gettext tags.
+     */
+    public function rebuild_wp_locale_without_gettext_tags() {
+        if ( ! $this->can_wrap_gettext() ) {
+            return;
+        }
+
+        $this->building_wp_locale = true;
+        $GLOBALS['wp_locale']     = new WP_Locale();
+        $this->building_wp_locale = false;
+    }
+
+    /**
      * Whether a gettext string can be wrapped in trp-gettext tags at this point of the request.
      *
      * @return bool
      */
     protected function can_wrap_gettext() {
         global $TRP_LANGUAGE, $trp_output_buffer_started;
+
+        if ( $this->building_wp_locale ) {
+            return false;
+        }
 
         $is_default_language = empty( $TRP_LANGUAGE ) || $this->settings['default-language'] == $TRP_LANGUAGE;
         if ( $is_default_language && ! $this->is_translation_editor_preview() ) {

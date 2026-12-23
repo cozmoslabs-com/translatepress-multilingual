@@ -977,8 +977,13 @@ function trp_get_license_status(){
  * @return bool Whether WordPress pushed a locale that must subsequently be restored.
  */
 function trp_switch_language($language){
-    global $TRP_LANGUAGE, $TRP_LANGUAGE_COPY, $TRP_LANGUAGE_ORIGINAL;
+    global $TRP_LANGUAGE, $TRP_LANGUAGE_COPY, $TRP_LANGUAGE_ORIGINAL, $TRP_LANGUAGE_SWITCHES, $TRP_SWITCHING_FROM_LANGUAGE;
     $language = trp_validate_language( $language );
+    $switch = array(
+        'language' => $TRP_LANGUAGE,
+        'copy'     => isset( $TRP_LANGUAGE_COPY ) ? $TRP_LANGUAGE_COPY : null,
+        'original' => isset( $TRP_LANGUAGE_ORIGINAL ) ? $TRP_LANGUAGE_ORIGINAL : null,
+    );
     $TRP_LANGUAGE_ORIGINAL = $TRP_LANGUAGE;
     $TRP_LANGUAGE = $language;
     $TRP_LANGUAGE_COPY = $language;
@@ -987,7 +992,17 @@ function trp_switch_language($language){
     // Function trp_reset_language() is added on the hook in order to set global $TRP_LANGUAGE according to our need for the email language instead.
     add_filter( 'trp_before_translate_content', 'trp_reset_language', 99999999 );
 
+    // switch_to_locale() does nothing when determine_locale() is already the new locale, so our filter reports the previous language for that check.
+    $TRP_SWITCHING_FROM_LANGUAGE = (string) $switch['language'];
     $switched_locale = switch_to_locale($language);
+    $TRP_SWITCHING_FROM_LANGUAGE = null;
+
+    $switch['switched_locale'] = $switched_locale;
+    if ( ! is_array( $TRP_LANGUAGE_SWITCHES ) ) {
+        $TRP_LANGUAGE_SWITCHES = array();
+    }
+    $TRP_LANGUAGE_SWITCHES[] = $switch;
+
     add_filter( 'plugin_locale', 'trp_get_locale', 99999999);
     return $switched_locale;
 }
@@ -1106,12 +1121,25 @@ function trp_validate_language( $language ){
  * Used by third parties to restore original language after using trp_switch_language
  */
 function trp_restore_language(){
-    global $TRP_LANGUAGE, $TRP_LANGUAGE_ORIGINAL;
-    remove_filter( 'trp_before_translate_content', 'trp_reset_language', 99999999 );
+    global $TRP_LANGUAGE, $TRP_LANGUAGE_COPY, $TRP_LANGUAGE_ORIGINAL, $TRP_LANGUAGE_SWITCHES;
+    if ( empty( $TRP_LANGUAGE_SWITCHES ) ) {
+        return;
+    }
+    $switch = array_pop( $TRP_LANGUAGE_SWITCHES );
 
-    restore_previous_locale();
-    remove_filter( 'plugin_locale', 'trp_get_locale', 99999999 );
-    $TRP_LANGUAGE = $TRP_LANGUAGE_ORIGINAL;
+    // An outer trp_switch_language() still needs them.
+    if ( empty( $TRP_LANGUAGE_SWITCHES ) ) {
+        remove_filter( 'trp_before_translate_content', 'trp_reset_language', 99999999 );
+        remove_filter( 'plugin_locale', 'trp_get_locale', 99999999 );
+    }
+
+    // Before restore_previous_locale(), which builds $wp_locale again in the TranslatePress language.
+    $TRP_LANGUAGE = $switch['language'];
+    $TRP_LANGUAGE_COPY = $switch['copy'];
+    $TRP_LANGUAGE_ORIGINAL = $switch['original'];
+    if ( $switch['switched_locale'] ) {
+        restore_previous_locale();
+    }
 }
 
 /**
